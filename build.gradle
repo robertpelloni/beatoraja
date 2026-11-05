@@ -110,7 +110,11 @@ tasks.named('run') {
 
 
 processResources {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     from('.') {
         include 'VERSION.md'
     }
+}
+dependencies {
+    implementation files('lib/tarsosdsp-latest.jar')
 }

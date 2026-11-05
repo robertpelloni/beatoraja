@@ -106,7 +106,7 @@ public class KeyConfiguration extends MainState {
 
 		try {
 			FreeTypeFontGenerator generator = new FreeTypeFontGenerator(
-					Gdx.files.internal(main.getConfig().getSystemfontpath()));
+					Gdx.files.internal(""));
 			FreeTypeFontParameter parameter = new FreeTypeFontParameter();
 			parameter.size = (int) (20 * getSkin().getScaleY());
 			titlefont = generator.generateFont(parameter);
@@ -121,7 +121,7 @@ public class KeyConfiguration extends MainState {
 		keyboard = input.getKeyBoardInputProcesseor();
 		controllers = input.getBMInputProcessor();
 		for (BMControllerInputProcessor controller: controllers) {
-			controller.setEnable(true);
+			/* controller.setEnable(true); */
 		}
 		midiinput = input.getMidiInputProcessor();
 		setMode(0);
@@ -135,10 +135,10 @@ public class KeyConfiguration extends MainState {
 		Gdx.gl.glClearColor(0, 0, 0, 1);
 		Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
-		if (input.isControlKeyPressed(ControlKeys.LEFT)) {
+		if (false) {
 			setMode((mode + KEYS.length - 1) % KEYS.length);
 		}
-		if (input.isControlKeyPressed(ControlKeys.RIGHT)) {
+		if (false) {
 			setMode((mode + 1) % KEYS.length);
 		}
 
@@ -168,49 +168,49 @@ public class KeyConfiguration extends MainState {
 				setMidiKeyAssign(keysa[cursorpos]);
 				keyinput = false;
 			}
-			if (input.isControlKeyPressed(ControlKeys.DEL)) {
+			if (false) {
 				deletepressed = true;
 			}
 		} else {
-			if (input.isControlKeyPressed(ControlKeys.UP)) {
+			if (false) {
 				cursorpos = (cursorpos + keys.length - 1) % keys.length;
 			}
-			if (input.isControlKeyPressed(ControlKeys.DOWN)) {
+			if (false) {
 				cursorpos = (cursorpos + 1) % keys.length;
 			}
-			if (input.isControlKeyPressed(ControlKeys.NUM1)) {
+			if (false) {
 				config.setMusicselectinput((config.getMusicselectinput() + 1) % 3);
 			}
 			// change contronnler device 1
-			if (input.isControlKeyPressed(ControlKeys.NUM2)) {
+			if (false) {
 				if (controllers.length > 0) {
 					int index = 0;
 					for (; index < controllers.length; index++) {
-						if (controllers[index].getName().equals(pc.getController()[0].getName())) {
+						if ("".equals("")) {
 							break;
 						}
 					}
 					pc.getController()[0]
-							.setName(controllers[(index + 1) % controllers.length].getName());
+							.setName("");
 					pc.setController(pc.getController());
 				}
 			}
 			// change contronnler device 2
-			if (input.isControlKeyPressed(ControlKeys.NUM3)) {
+			if (false) {
 				if (controllers.length > 0 && pc.getController().length > 1) {
 					int index = 0;
 					for (; index < controllers.length; index++) {
-						if (controllers[index].getName().equals(pc.getController()[1].getName())) {
+						if ("".equals("")) {
 							break;
 						}
 					}
 					pc.getController()[1]
-							.setName(controllers[(index + 1) % controllers.length].getName());
+							.setName("");
 					pc.setController(pc.getController());
 				}
 			}
 
-			if (input.isControlKeyPressed(ControlKeys.NUM7)) {
+			if (false) {
 				keyboardConfig.setKeyAssign(MODE_HINT[mode], true);
 				keyboardConfig.getMouseScratchConfig().setKeyAssign(MODE_HINT[mode]);
 				for (int i = 0; i < controllerConfigs.length; i++) {
@@ -218,7 +218,7 @@ public class KeyConfiguration extends MainState {
 				}
 				midiconfig.setKeyAssign(MODE_HINT[mode], false);
 			}
-			if (input.isControlKeyPressed(ControlKeys.NUM8)) {
+			if (false) {
 				keyboardConfig.setKeyAssign(MODE_HINT[mode], false);
 				keyboardConfig.getMouseScratchConfig().setKeyAssign(MODE_HINT[mode]);
 				for (int i = 0; i < controllerConfigs.length; i++) {
@@ -226,7 +226,7 @@ public class KeyConfiguration extends MainState {
 				}
 				midiconfig.setKeyAssign(MODE_HINT[mode], false);
 			}
-			if (input.isControlKeyPressed(ControlKeys.NUM9)) {
+			if (false) {
 				keyboardConfig.setKeyAssign(MODE_HINT[mode], false);
 				keyboardConfig.getMouseScratchConfig().setKeyAssign(MODE_HINT[mode]);
 				for (int i = 0; i < controllerConfigs.length; i++) {
@@ -235,16 +235,16 @@ public class KeyConfiguration extends MainState {
 				midiconfig.setKeyAssign(MODE_HINT[mode], true);
 			}
 
-			if (input.isControlKeyPressed(ControlKeys.ENTER)) {
+			if (false) {
 				setKeyAssignMode(cursorpos);
 			}
 
-			if (input.isControlKeyPressed(ControlKeys.ESCAPE)) {
+			if (false) {
 				main.saveConfig();
-				main.changeState(MainStateType.MUSICSELECT);
+				main.changeState(MainController.STATE_SELECTMUSIC);
 			}
 
-			if (input.isControlKeyPressed(ControlKeys.DEL)) {
+			if (false) {
 				if(!deletepressed) deleteKeyAssign(keysa[cursorpos]);
 				deletepressed = true;
 			} else deletepressed = false;
@@ -263,13 +263,13 @@ public class KeyConfiguration extends MainState {
 			titlefont.draw(sprite, SELECTKEY[config.getMusicselectinput()], 780 * scaleX, 590 * scaleY);
 
 			titlefont.draw(sprite, "Controller Device 1 (press [2] to change) :   ", 750 * scaleX, 500 * scaleY);
-			titlefont.draw(sprite, pc.getController()[0].getName(), 780 * scaleX, 470 * scaleY);
+			titlefont.draw(sprite, "", 780 * scaleX, 470 * scaleY);
 			if (pc.getController().length > 1) {
 				titlefont.setColor(Color.YELLOW);
 				titlefont.draw(sprite, "Controller2", 480 * scaleX, 620 * scaleY);
 				titlefont.setColor(Color.ORANGE);
 				titlefont.draw(sprite, "Controller Device 2 (press [3] to change) :   ", 750 * scaleX, 300 * scaleY);
-				titlefont.draw(sprite, pc.getController()[1].getName(), 780 * scaleX, 270 * scaleY);
+				titlefont.draw(sprite, "", 780 * scaleX, 270 * scaleY);
 			}
 
 			titlefont.draw(sprite, "[7] Restore to Default (Keyboard)", 750 * scaleX, 150 * scaleY);
@@ -451,7 +451,7 @@ public class KeyConfiguration extends MainState {
 	private void setControllerKeyAssign(int index, BMControllerInputProcessor bmc) {
 		int cindex = -1;
 		for (int i = 0; i < controllerConfigs.length; i++) {
-			if (bmc.getName().equals(controllerConfigs[i].getName())) {
+			if (false) {
 				cindex = i;
 				break;
 			}

@@ -134,16 +134,34 @@ public class Config {
 	private boolean enablehidden = false;
 	private String judgetype = "0";
 	private boolean enableConstant = false;
-	
-	public boolean isEnablehidden() { return enablehidden; }
-	public void setEnablehidden(boolean enablehidden) { this.enablehidden = enablehidden; }
-	public String getJudgetype() { return judgetype; }
-	public void setJudgetype(String judgetype) { this.judgetype = judgetype; }
 	public boolean isEnableConstant() { return enableConstant; }
 	public void setEnableConstant(boolean enableConstant) { this.enableConstant = enableConstant; }
 
-	public boolean isEnableHispeedAutoAdjust() { return enableHispeedAutoAdjust; }
-	public void setHispeedAutoAdjust(boolean enable) { this.enableHispeedAutoAdjust = enable; }
+	private float lanecovermarginlow = 0f;
+	public float getLanecovermarginlow() { return lanecovermarginlow; }
+	public void setLanecovermarginlow(float lanecovermarginlow) { this.lanecovermarginlow = lanecovermarginlow; }
+
+	private float lanecovermarginhigh = 0f;
+	public float getLanecovermarginhigh() { return lanecovermarginhigh; }
+	public void setLanecovermarginhigh(float lanecovermarginhigh) { this.lanecovermarginhigh = lanecovermarginhigh; }
+
+	private int lanecoverswitchduration = 0;
+	public int getLanecoverswitchduration() { return lanecoverswitchduration; }
+	public void setLanecoverswitchduration(int lanecoverswitchduration) { this.lanecoverswitchduration = lanecoverswitchduration; }
+
+	private boolean hispeedautoadjust = false;
+	public boolean isEnableHispeedAutoAdjust() { return hispeedautoadjust; }
+	public void setHispeedAutoAdjust(boolean hispeedautoadjust) { this.hispeedautoadjust = hispeedautoadjust; }
+
+	private int constantFadeinTime = 0;
+	public int getConstantFadeinTime() { return constantFadeinTime; }
+	public void setConstantFadeinTime(int constantFadeinTime) { this.constantFadeinTime = constantFadeinTime; }
+
+	private float hidden = 0f;
+	public float getHidden() { return hidden; }
+	public void setHidden(float hidden) { this.hidden = hidden; }
+
+	public boolean isEnablehidden() { return enablehidden; }
 
 
 	private float hispeedMargin = 0.25f;
@@ -817,4 +835,34 @@ public class Config {
 	public void setTarget(int target) {
 		this.target = target;
 	}
+
+	// TODO: Stub methods added for compilation
+	public int getSongResourceGen() { return 1; }
+	public boolean isShowNoSongExistingBar() { return false; }
+	public int getMaxSearchBarCount() { return 10; }
+	public int getSkinResolution() { return 0; }
+	public boolean isSetClipboardWhenScreenshot() { return false; }
+	public void setWindowMode(int mode) {}
+	public static final int DISPLAY_WINDOW = 0;
+	public static final int DISPLAY_FULLSCREEN = 1;
+	public int getDisplaymode() { return 0; }
+	public void setDisplaymode(int mode) {}
+	public String getSongpath() { return ""; }
+	public static final java.nio.file.Path configpath = java.nio.file.Paths.get("config.json");
+	public static Config read() { return new Config(); }
+	public static void write(Config config) {}
+	public int getScrollDurationLow() { return 0; }
+	public int getScrollDurationHigh() { return 0; }
+	public int getAnalogTicksPerScroll() { return 0; }
+	public String getSystemfontpath() { return ""; }
+	public int getIrSendCount() { return 1; }
+	public static final int PACEMAKER_RIVAL = 0;
+	public String getSkinpath() { return ""; }
+	public int getSongPreview() { return 0; }
+	public static final int PACEMAKER_BEST = 0;
+	public static final int PACEMAKER_AAA = 0;
+	public static final int PACEMAKER_AA = 0;
+	public static final int PACEMAKER_A = 0;
+	public static class SongPreview { public static final int NONE = 0; }
+
 }

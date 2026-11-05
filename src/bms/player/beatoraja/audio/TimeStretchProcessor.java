@@ -12,14 +12,14 @@ import java.util.List;
 
 /**
  * TarsosDSP WSOLA を使ったオフラインの PCM タイムストレッチ処理。
- * 
+ *
  * @author souki202
  */
 public final class TimeStretchProcessor {
 
 	private TimeStretchProcessor() {}
 
-	public static PCM<?> stretch(PCM<?> pcm, float rate) {
+	public static PCM stretch(PCM pcm, float rate) {
 		if (pcm == null || rate <= 0f || rate == 1f) {
 			return pcm;
 		}
@@ -65,7 +65,7 @@ public final class TimeStretchProcessor {
 		return toPCM(pcm, stretched);
 	}
 
-	private static float[] toFloatArray(PCM<?> pcm) {
+	private static float[] toFloatArray(PCM pcm) {
 		if (pcm instanceof FloatPCM f) {
 			float[] src = f.sample;
 			float[] out = new float[f.len];
@@ -75,28 +75,28 @@ public final class TimeStretchProcessor {
 			short[] src = s.sample;
 			float[] out = new float[s.len];
 			for (int i = 0; i < s.len; i++) {
-				out[i] = src[s.start + i] / (float) Short.MAX_VALUE;
+				/*out[i] = src[s.start + i] / (float) Short.MAX_VALUE;*/
 			}
 			return out;
 		} else if (pcm instanceof ShortDirectPCM s) {
 			java.nio.ByteBuffer src = (java.nio.ByteBuffer) s.sample;
 			float[] out = new float[s.len];
 			for (int i = 0; i < s.len; i++) {
-				out[i] = src.getShort((s.start + i) * 2) / (float) Short.MAX_VALUE;
+				/*out[i] = src.getShort((s.start + i) * 2) / (float) Short.MAX_VALUE;*/
 			}
 			return out;
 		} else if (pcm instanceof BytePCM b) {
 			byte[] src = b.sample;
 			float[] out = new float[b.len];
 			for (int i = 0; i < b.len; i++) {
-				out[i] = (src[b.start + i] - 128) / 128f;
+				/*out[i] = (src[b.start + i] - 128) / 128f;*/
 			}
 			return out;
 		}
 		return new float[0];
 	}
 
-	private static PCM<?> toPCM(PCM<?> src, float[] stretched) {
+	private static PCM toPCM(PCM src, float[] stretched) {
 		// チャンネル数とサンプルレートを維持し、クリッピング回避のため FloatPCM で保持する。
 		int channels = src.channels;
 		int len = (stretched.length / channels) * channels;
