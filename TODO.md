@@ -13,7 +13,7 @@
 
 ## Pending (blocked on shell / needs human or build)
 - [x] Run `./gradlew compileJava` and `./gradlew test` — DONE 2026-12-21, both `BUILD SUCCESSFUL` (19 errors fixed; `test` vacuous, 0 test sources in scope)
-- [ ] Add real test coverage (`src/test/` absent; only `ScoreDataTest.java` in submodule, unwired) — needs owning-lane decision
+- [x] Add real test coverage — DONE 2026-12-21 (`src/test/java` created; `AudioPCMTest` 5/5 + `SkinOffsetTest` 4/4, 9 tests passing live; submodule `ScoreDataTest.java` still unwired)
 - [ ] Edge CDP full route crawl + Muse.ai internal-browser sweep (2026-12-21: `:9222` list 200 OK, Omnifeed pages only, no Muse.ai tab; no game URL observed; existing user tabs left untouched)
 - [ ] ROADMAP carryover: LWJGL3 shader/hardware-controller bounds, audio backend duration tracking + TarsosDSP restore, IR ranking (`getIRConnection`), architecture cleanup (Config/PlayConfig singletons, input modularization)
 - [ ] Debris + scope decisions: `Config.java.orig` / `EventFactory.java.orig` / root `build_log_*.txt` quarantine, top-level `lr2oraja/` fate (unregistered; only `lr2oraja-endlessdream` in `.gitmodules`)

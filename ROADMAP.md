@@ -1,10 +1,10 @@
 # ROADMAP
 
-Source of truth for version: root `VERSION.md` (`5.238.1`, canonical; `src/VERSION.md` synced 2026-12-21). Build status: **green** — `./gradlew compileJava` and `./gradlew build` both `BUILD SUCCESSFUL` (verified live 2026-12-21; `test` task vacuous, 0 test sources in scope).
+Source of truth for version: root `VERSION.md` (`5.238.2`, canonical; `src/VERSION.md` synced 2026-12-21). Build status: **green** — `./gradlew build` `BUILD SUCCESSFUL` with 9 real tests passing (verified live 2026-12-21).
 
 ## Tier 1 — Core / high urgency (verified gaps unless noted)
 * **LWJGL 3 Integration [verified partial]:** Migration compiles per prior file-only passes, but shader support and hardware-controller bounds still need a live build + runtime check.
-* **Audio Backend [verified green 2026-12-21]:** Full build passes. `TimeStretchProcessor` + drivers compile; `GdxSoundDriver.isPlaying()` scans the live voice table and `stop()` clears slots, but exact polling still needs duration tracking since LibGDX `Sound` has no native `isPlaying()`. TarsosDSP restore still open.
+* **Audio Backend [verified green 2026-12-21]:** Full build passes with 9 headless tests (`AudioPCMTest` locks PCM/BytePCM behavior). `TimeStretchProcessor` + drivers compile; `GdxSoundDriver.isPlaying()` scans the live voice table and `stop()` clears slots, but exact polling still needs duration tracking since LibGDX `Sound` has no native `isPlaying()`. Still open: TarsosDSP restore, and `ShortPCM`/`ShortDirectPCM` no-op stubs (`changeTempo` returns `this`, `getAudioData` returns empty) need real implementations.
 * **Rewind / Fast-Forward [verified partial]:** `BMSPlayer.setTime()` now drives `JudgeManager.rewind()` (lane re-seek, future-note reset, in-flight LN clear) + `BGAProcessor.seekTo()`; score/gauge totals are not rebuilt (documented in code) and no scrub UI exists yet. Backend seeks live, UI + score recompute open.
 * **IR Ranking [reported]:** `IRConnection` interface + `IRConnectionManager` exist; `MainController.getIRConnection()` refactor to handle ranking data fully is still the recorded gap.
 * **Ghost / Rival Target Score [verified partial]:** Score ghost encode/decode, `updateTargetScore()`, and ModMenu pacemaker cycling are live; `InternetRankingTargetProperty` sync/async paths now share one synchronized `applyFinishedRanking()` with null-guard and daemon loader thread (old `TargetProperty.java:410` marker removed). Reader-side refresh notification still open.

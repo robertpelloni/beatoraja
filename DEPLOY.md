@@ -6,6 +6,6 @@
 * Standard commands: `./gradlew build`, `./gradlew run`, `./gradlew test`, `./gradlew clean`.
 
 ## Verified (live run, 2026-12-21)
-* `./gradlew compileJava` → `BUILD SUCCESSFUL`. `./gradlew test` → `BUILD SUCCESSFUL` (vacuous: `NO-SOURCE`, zero test classes in scope). `./gradlew build` → `BUILD SUCCESSFUL`, jar assembled at `build/libs/beatoraja.jar`.
+* `./gradlew build` → `BUILD SUCCESSFUL` (verified live 2026-12-21, v5.238.2): `compileJava` clean, `test` executes 9 tests (`AudioPCMTest` 5/5, `SkinOffsetTest` 4/4, 0 failures), jar assembled at `build/libs/beatoraja.jar`.
 * Do not commit or deploy without green checks per the autonomy ladder. Deploys additionally need unanimous multi-model pass; billing/credential/irreversible steps go to Robert.
 * Do not commit or deploy without green checks per the autonomy ladder. Deploys additionally need unanimous multi-model pass; billing/credential/irreversible steps go to Robert.

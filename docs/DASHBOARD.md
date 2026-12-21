@@ -3,13 +3,13 @@
 ## Project Status
 | Property | Value |
 |----------|-------|
-| **Version** | 5.238.1 (per root `VERSION.md`, canonical; `src/VERSION.md` synced 2026-12-21; `CHANGELOG.md` entry added for 5.238.1) |
+| **Version** | 5.238.2 (per root `VERSION.md`, canonical; `src/VERSION.md` synced 2026-12-21; `CHANGELOG.md` entry added for 5.238.2) |
 | **Date** | 2026-12-16 |
 | **Build System** | Gradle 8.5 |
 | **Java Version** | Java 21 |
 | **Backend** | LWJGL 3 / LibGDX 1.12.1 |
 | **Build Status** | ✅ Green — `./gradlew compileJava` and `./gradlew build` both `BUILD SUCCESSFUL` (verified live 2026-12-21) |
-| **Test Status** | ⚠️ `test` task green but vacuous (`NO-SOURCE`); zero test classes in scope (`src/test/` absent; `ScoreDataTest.java` lives in submodule, unwired) |
+| **Test Status** | ✅ 9 tests passing (`AudioPCMTest` 5/5, `SkinOffsetTest` 4/4; verified live 2026-12-21). Submodule `ScoreDataTest.java` still unwired |
 
 ## Repository Information
 | Property | Value |

@@ -1,5 +1,8 @@
 # Changelog
 
+## [5.238.2] - 2026-12-21
+- First real test coverage (verified live): added `src/test/java` with `AudioPCMTest` (5 tests: PCM short[] cast, BytePCM resample/channel/trim math) and `SkinOffsetTest` (4 tests: Skin scaling, SkinHeader ctor paths, IntMap offset conversion). `./gradlew test` now executes 9 tests, all passing; full `./gradlew build` green including jar.
+
 ## [5.238.1] - 2026-12-21
 - Red-to-green build (verified live this pass): `./gradlew compileJava` and `./gradlew build` both `BUILD SUCCESSFUL`. Fixed 19 compile errors at root cause: removed the shadowing nested `MainController.SystemSoundManager` stub (it hid the real package-level sound manager, breaking `getSoundPaths(SoundType)`); restored `Skin(SkinHeader)` constructor; repaired PCM/BytePCM `sample` casts; routed FFmpeg clock through `TimerManager.getNowTime(TIMER_PLAY)`; realigned JSON/LR2 skin loader calls with current `Skin` API. `test` task is green but vacuous — zero test sources in scope (`src/test/` absent; only submodule test unwired).
 
