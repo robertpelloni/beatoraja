@@ -50,6 +50,33 @@ public class AudioPCMTest {
 	}
 
 	@Test
+	public void stretchRateOneReturnsSameInstance() {
+		float[] samples = new float[1024];
+		FloatPCM pcm = new FloatPCM(1, 44100, 0, 1024, samples);
+		assertSame(pcm, TimeStretchProcessor.stretch(pcm, 1.0f));
+	}
+
+	@Test
+	public void stretchNullReturnsNull() {
+		assertNull(TimeStretchProcessor.stretch(null, 2.0f));
+	}
+
+	@Test
+	public void stretchBytePcmAtDoubleRateShrinksOutput() {
+		byte[] data = new byte[44100];
+		for (int i = 0; i < data.length; i++) {
+			data[i] = (byte) (100 * Math.sin(2 * Math.PI * 440 * i / 44100));
+		}
+		BytePCM pcm = new BytePCM(1, 44100, 0, data.length, data);
+		PCM stretched = TimeStretchProcessor.stretch(pcm, 2.0f);
+		assertInstanceOf(FloatPCM.class, stretched);
+		FloatPCM out = (FloatPCM) stretched;
+		assertEquals(1, out.channels);
+		assertEquals(44100, out.sampleRate);
+		assertTrue(out.len > 0 && out.len < data.length);
+	}
+
+	@Test
 	public void bytePcmSliceTrimsTrailingSilence() {
 		byte[] data = new byte[40];
 		for (int i = 0; i < 20; i++) {

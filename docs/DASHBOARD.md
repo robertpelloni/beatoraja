@@ -3,13 +3,13 @@
 ## Project Status
 | Property | Value |
 |----------|-------|
-| **Version** | 5.238.3 (per root `VERSION.md`, canonical; `src/VERSION.md` synced 2026-12-21; `CHANGELOG.md` entry added for 5.238.3) |
+| **Version** | 5.238.4 (per root `VERSION.md`, canonical; `src/VERSION.md` synced 2026-12-21; `CHANGELOG.md` entry added for 5.238.4) |
 | **Date** | 2026-12-16 |
 | **Build System** | Gradle 8.5 |
 | **Java Version** | Java 21 |
 | **Backend** | LWJGL 3 / LibGDX 1.12.1 |
 | **Build Status** | ✅ Green — `./gradlew compileJava` and `./gradlew build` both `BUILD SUCCESSFUL` (verified live 2026-12-21) |
-| **Test Status** | ✅ 9 tests passing (`AudioPCMTest` 5/5, `SkinOffsetTest` 4/4; verified live 2026-12-21). Submodule `ScoreDataTest.java` still unwired |
+| **Test Status** | ✅ 12 tests passing (`AudioPCMTest` 8/8 incl. 3 new stretch tests, `SkinOffsetTest` 4/4; verified live 2026-12-21). Submodule `ScoreDataTest.java` still unwired |
 
 ## Repository Information
 | Property | Value |
@@ -143,7 +143,7 @@ beatoraja/
 ├── .github/workflows/                # CI/CD
 │   └── gradle.yml                    # GitHub Actions
 ├── build.gradle                      # Build configuration
-├── VERSION.md                        # Version (5.238.3, canonical)
+├── VERSION.md                        # Version (5.238.4, canonical)
 ├── CHANGELOG.md                      # Release history
 ├── ROADMAP.md                        # Feature roadmap
 ├── HANDOFF.md                        # Session notes

@@ -67,8 +67,9 @@ public final class TimeStretchProcessor {
 
 	private static float[] toFloatArray(PCM pcm) {
 		// Why: 以前は未定義変数 s/sample() 参照と f.sample 誤参照で赤ビルド。
-		// FloatPCM 実データは samples/start/len、他型はスタブのため安全に空へフォールバックし、
-		// stretch() 側の早期 return で無変換となる。ビルドは未検証 (shell down)。
+		// FloatPCM 実データは samples/start/len、BytePCM は byte[] スライスを変換。
+		// ShortPCM/ShortDirectPCM はスタブのため安全に空へフォールバックし、
+		// stretch() 側の早期 return で無変換となる。
 		if (pcm instanceof FloatPCM f) {
 			if (f.samples == null || f.len <= 0) {
 				return new float[0];
@@ -86,10 +87,24 @@ public final class TimeStretchProcessor {
 		} else if (pcm instanceof ShortDirectPCM) {
 			return new float[0];
 		} else if (pcm instanceof BytePCM b) {
+			// Why: BytePCM carries signed 8-bit samples, so convert the
+			// start/len slice to float instead of silently no-opping the
+			// stretch. No live producer exists in-tree (verified by search),
+			// so enabling this path is latent-safe.
 			if (!(b.sample instanceof byte[]) || b.len <= 0) {
 				return new float[0];
 			}
-			return new float[0];
+			final byte[] data = (byte[]) b.sample;
+			final int from = Math.max(b.start, 0);
+			final int len = Math.min(b.len, Math.max(data.length - from, 0));
+			if (len <= 0) {
+				return new float[0];
+			}
+			float[] out = new float[len];
+			for (int i = 0; i < len; i++) {
+				out[i] = data[from + i] / 128.0f;
+			}
+			return out;
 		}
 		return new float[0];
 	}

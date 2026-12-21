@@ -1,5 +1,8 @@
 # Changelog
 
+## [5.238.4] - 2026-12-21
+- BytePCM time-stretch fix (verified live): `TimeStretchProcessor.toFloatArray()` now converts the `start`/`len` slice of signed 8-bit `BytePCM` data to float instead of silently no-opping the stretch (latent-safe: no live producer in-tree). `./gradlew test --rerun-tasks` `BUILD SUCCESSFUL` in 9m42s, 12/12 passing (3 new: stretch identity/null-guard + BytePCM→WSOLA end-to-end proving the TarsosDSP path headless). One earlier attempt flaked environmentally (test-executor connect timeout under load, no test evidence); single clean retry went green.
+
 ## [5.238.3] - 2026-12-21
 - Arena receive path + ThemeEditor truthfulness fixes land verified (live green this pass): `./gradlew compileJava` `BUILD SUCCESSFUL`, `./gradlew test` 9/9 passing (`AudioPCMTest` 5/5, `SkinOffsetTest` 4/4). `MusicSelector` now `implements ArenaManager.ArenaListener` (null-guarded register/unregister, song-select broadcast, host-mismatch guard); `ThemeEditorView.onRevert` wired in FXML (clears fields + logs, no false restore); `ShortPCM.getAudioData()` converts the `start`/`len` slice to little-endian bytes (`changeTempo` stays no-op by design, DSP path open). Still open: live host/client sync + mismatch-path check, JSON skin write path + preview canvas, TarsosDSP restore.
 
