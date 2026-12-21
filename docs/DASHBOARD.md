@@ -3,7 +3,7 @@
 ## Project Status
 | Property | Value |
 |----------|-------|
-| **Version** | 5.238.2 (per root `VERSION.md`, canonical; `src/VERSION.md` synced 2026-12-21; `CHANGELOG.md` entry added for 5.238.2) |
+| **Version** | 5.238.3 (per root `VERSION.md`, canonical; `src/VERSION.md` synced 2026-12-21; `CHANGELOG.md` entry added for 5.238.3) |
 | **Date** | 2026-12-16 |
 | **Build System** | Gradle 8.5 |
 | **Java Version** | Java 21 |
@@ -143,7 +143,7 @@ beatoraja/
 ├── .github/workflows/                # CI/CD
 │   └── gradle.yml                    # GitHub Actions
 ├── build.gradle                      # Build configuration
-├── VERSION.md                        # Version (5.238.0, canonical)
+├── VERSION.md                        # Version (5.238.3, canonical)
 ├── CHANGELOG.md                      # Release history
 ├── ROADMAP.md                        # Feature roadmap
 ├── HANDOFF.md                        # Session notes

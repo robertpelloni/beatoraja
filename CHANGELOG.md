@@ -1,5 +1,8 @@
 # Changelog
 
+## [5.238.3] - 2026-12-21
+- Arena receive path + ThemeEditor truthfulness fixes land verified (live green this pass): `./gradlew compileJava` `BUILD SUCCESSFUL`, `./gradlew test` 9/9 passing (`AudioPCMTest` 5/5, `SkinOffsetTest` 4/4). `MusicSelector` now `implements ArenaManager.ArenaListener` (null-guarded register/unregister, song-select broadcast, host-mismatch guard); `ThemeEditorView.onRevert` wired in FXML (clears fields + logs, no false restore); `ShortPCM.getAudioData()` converts the `start`/`len` slice to little-endian bytes (`changeTempo` stays no-op by design, DSP path open). Still open: live host/client sync + mismatch-path check, JSON skin write path + preview canvas, TarsosDSP restore.
+
 ## [5.238.2] - 2026-12-21
 - First real test coverage (verified live): added `src/test/java` with `AudioPCMTest` (5 tests: PCM short[] cast, BytePCM resample/channel/trim math) and `SkinOffsetTest` (4 tests: Skin scaling, SkinHeader ctor paths, IntMap offset conversion). `./gradlew test` now executes 9 tests, all passing; full `./gradlew build` green including jar.
 

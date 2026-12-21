@@ -32,7 +32,7 @@ import bms.player.beatoraja.arena.ArenaManager;
  *
  * @author exch
  */
-public final class MusicSelector extends MainState  {
+public final class MusicSelector extends MainState implements ArenaManager.ArenaListener {
 
 	// TODO　ミラーランダム段位のスコア表示
 
@@ -189,8 +189,9 @@ public final class MusicSelector extends MainState  {
 
 		loadSkin(SkinType.MUSIC_SELECT);
 
-		if (false) {
-			//main.getArenaManager().addListener(this);
+		final ArenaManager createArena = main.getArenaManager();
+		if (createArena != null) {
+			createArena.addListener(this);
 		}
 
 		// search text field
@@ -346,8 +347,9 @@ public final class MusicSelector extends MainState  {
 	}
 
 	public void shutdown() {
-		if (false) {
-			//main.getArenaManager().removeListener(this);
+		final ArenaManager shutdownArena = main.getArenaManager();
+		if (shutdownArena != null) {
+			shutdownArena.removeListener(this);
 		}
 		preview.stop();
 		if (search != null) {
@@ -710,15 +712,23 @@ public final class MusicSelector extends MainState  {
 			currentRankingDuration = -1;			
 		}
 
-		if (false) {
-            if (current instanceof SongBar && ((SongBar) current).existsSong()) {
-                //main.getArenaManager().sendSongSelect(((SongBar) current).getSongData().getSha256());
-            }
-        }
+		if (current instanceof SongBar && ((SongBar) current).existsSong()) {
+			// Arena song-select broadcast: safe when offline (ArenaManager.sendSongSelect
+			// stores locally and only sends when a client is connected).
+			final ArenaManager arena = main.getArenaManager();
+			final SongData songData = ((SongBar) current).getSongData();
+			if (arena != null && songData != null && songData.getSha256() != null) {
+				arena.sendSongSelect(songData.getSha256());
+			}
+		}
 	}
 
 
 	public void onSongSelected(String songHash) {
+		if (songHash == null || songHash.isEmpty()) {
+			Gdx.app.postRunnable(() -> main.getMessageRenderer().addMessage("Host selected a song not in current list", 3000, Color.YELLOW, 0));
+			return;
+		}
 		Gdx.app.postRunnable(() -> {
             Bar[] bars = manager.currentsongs;
             if (bars != null) {
@@ -742,7 +752,13 @@ public final class MusicSelector extends MainState  {
 			Bar current = manager.getSelected();
 			if (current instanceof SongBar && ((SongBar) current).existsSong()) {
                 String currentHash = ((SongBar) current).getSongData().getSha256();
-                String targetHash = null;
+				// Host-song truthfulness guard: compare against the arena session hash
+				// when one exists; offline (no arena/hash) the guard is skipped, as before.
+				String targetHash = null;
+				final ArenaManager arena = main.getArenaManager();
+				if (arena != null) {
+					targetHash = arena.getCurrentSongHash();
+				}
 
                 if (targetHash != null && !targetHash.equals(currentHash)) {
                     main.getMessageRenderer().addMessage("Cannot start: Song mismatch with Host!", 3000, Color.RED, 0);

@@ -50,7 +50,7 @@
             
             <HBox spacing="10.0" alignment="BOTTOM_RIGHT">
                 <VBox.margin><Insets top="20.0" /></VBox.margin>
-                <Button text="Revert" />
+                <Button text="Revert" onAction="#onRevert" />
                 <Button text="Save Skin.json" onAction="#onSaveSkin" defaultButton="true"/>
             </HBox>
         </VBox>

@@ -55,9 +55,20 @@ public class ThemeEditorView implements Initializable {
             if (newSkin != null) {
                 // Per-object listing awaits JSONSkinLoader schema mapping;
                 // selection at least tracks the active skin directory.
-                activeObjectsList.getItems().add("(object listing for '" + newSkin + "' is not wired yet)");
+                activeObjectsList.getItems().add("(object listing needs JSON skin schema mapping — not implemented yet)");
             }
         });
+    }
+
+    @FXML
+    public void onRevert() {
+        // Revert has no persisted state to roll back to (persistence awaits a
+        // JSONSkinLoader write path), so it truthfully clears the edit fields
+        // instead of pretending to restore a saved skin.
+        for (TextField field : new TextField[] { dstXField, dstYField, scaleXField, scaleYField }) {
+            field.clear();
+        }
+        Logger.getGlobal().info("ThemeEditor: edit fields cleared (nothing persisted)");
     }
 
     @FXML
@@ -76,6 +87,11 @@ public class ThemeEditorView implements Initializable {
         // Serializing back to skin.json awaits a JSONSkinLoader write path;
         // validated values are logged for now so nothing is silently dropped.
         Logger.getGlobal().info("ThemeEditor: validated skin edit for '"
-                + skinSelector.getSelectionModel().getSelectedItem() + "' (persistence pending)");
+                + skinSelector.getSelectionModel().getSelectedItem()
+                + "' dstX=" + dstXField.getText()
+                + " dstY=" + dstYField.getText()
+                + " scaleX=" + scaleXField.getText()
+                + " scaleY=" + scaleYField.getText()
+                + " (persistence pending)");
     }
 }
