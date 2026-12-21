@@ -17,4 +17,4 @@
 - [ ] Edge CDP full route crawl + Muse.ai internal-browser sweep (2026-12-21: `:9222` list 200 OK, Omnifeed pages only, no Muse.ai tab; no game URL observed; existing user tabs left untouched)
 - [ ] ROADMAP carryover: LWJGL3 shader/hardware-controller bounds, audio backend duration tracking + TarsosDSP restore, IR ranking (`getIRConnection`), architecture cleanup (Config/PlayConfig singletons, input modularization)
 - [ ] Debris + scope decisions: `Config.java.orig` / `EventFactory.java.orig` / root `build_log_*.txt` quarantine, top-level `lr2oraja/` fate (unregistered; only `lr2oraja-endlessdream` in `.gitmodules`)
-- [ ] Docs reconcile: `CHANGELOG.md` top `0.10.13` vs `VERSION.md 5.238.0` vs `docs/DASHBOARD.md` test-count claims; needs owning-lane decision, no edit made this pass
+- [x] Docs reconcile — DONE 2026-12-21: `CHANGELOG.md` top entry `5.238.2` == root `VERSION.md` == `src/VERSION.md` == `docs/DASHBOARD.md` version cell; DASHBOARD test cell matches live results (9 tests passing). Older `0.10.x` CHANGELOG entries below the top are release history, kept as-is
