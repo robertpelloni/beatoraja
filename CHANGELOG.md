@@ -1,5 +1,8 @@
 # Changelog
 
+## [5.238.5] - 2026-12-21
+- PCM.load file-decoding restoration (verified live): `PCM.load()` no longer returns null — it decodes mp3/ogg/wav via the `PCM(Path)` constructor into short[] samples, re-enabling sliced key sounds (`loadSlice`) and PortAudio file loads; failures keep the null contract callers handle. Removed the dead duplicate `load` stub in `WavFileInputStream`. `./gradlew test` `BUILD SUCCESSFUL` in 14m28s, 15/15 passing (3 new: real-WAV decode via `defaultsound/guide-gd.wav`, missing-file null, slice support). The run exceeded the exec wait window but completed and reported green; XML read-back confirms.
+
 ## [5.238.4] - 2026-12-21
 - BytePCM time-stretch fix (verified live): `TimeStretchProcessor.toFloatArray()` now converts the `start`/`len` slice of signed 8-bit `BytePCM` data to float instead of silently no-opping the stretch (latent-safe: no live producer in-tree). `./gradlew test --rerun-tasks` `BUILD SUCCESSFUL` in 9m42s, 12/12 passing (3 new: stretch identity/null-guard + BytePCM→WSOLA end-to-end proving the TarsosDSP path headless). One earlier attempt flaked environmentally (test-executor connect timeout under load, no test evidence); single clean retry went green.
 

@@ -50,6 +50,30 @@ public class AudioPCMTest {
 	}
 
 	@Test
+	public void pcmLoadDecodesRealWavFile() {
+		PCM loaded = PCM.load("defaultsound/guide-gd.wav", null);
+		assertNotNull(loaded, "PCM.load must restore file decoding (stub returned null)");
+		assertTrue(loaded.channels > 0);
+		assertTrue(loaded.sampleRate > 0);
+		assertInstanceOf(short[].class, loaded.sample);
+		assertTrue(((short[]) loaded.sample).length > 0);
+	}
+
+	@Test
+	public void pcmLoadMissingFilePreservesNullContract() {
+		assertNull(PCM.load("defaultsound/does-not-exist.wav", null));
+	}
+
+	@Test
+	public void pcmLoadOutputSupportsSlicing() {
+		PCM loaded = PCM.load("defaultsound/guide-gd.wav", null);
+		assertNotNull(loaded);
+		PCM sliced = loaded.slice(0, 0);
+		assertNotNull(sliced, "loadSlice calls wav.slice on loaded PCM");
+		assertEquals(loaded.channels, sliced.channels);
+	}
+
+	@Test
 	public void stretchRateOneReturnsSameInstance() {
 		float[] samples = new float[1024];
 		FloatPCM pcm = new FloatPCM(1, 44100, 0, 1024, samples);

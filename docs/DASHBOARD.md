@@ -3,13 +3,13 @@
 ## Project Status
 | Property | Value |
 |----------|-------|
-| **Version** | 5.238.4 (per root `VERSION.md`, canonical; `src/VERSION.md` synced 2026-12-21; `CHANGELOG.md` entry added for 5.238.4) |
+| **Version** | 5.238.5 (per root `VERSION.md`, canonical; `src/VERSION.md` synced 2026-12-21; `CHANGELOG.md` entry added for 5.238.5) |
 | **Date** | 2026-12-16 |
 | **Build System** | Gradle 8.5 |
 | **Java Version** | Java 21 |
 | **Backend** | LWJGL 3 / LibGDX 1.12.1 |
 | **Build Status** | ✅ Green — `./gradlew compileJava` and `./gradlew build` both `BUILD SUCCESSFUL` (verified live 2026-12-21) |
-| **Test Status** | ✅ 12 tests passing (`AudioPCMTest` 8/8 incl. 3 new stretch tests, `SkinOffsetTest` 4/4; verified live 2026-12-21). Submodule `ScoreDataTest.java` still unwired |
+| **Test Status** | ✅ 15 tests passing (`AudioPCMTest` 11/11 incl. 3 new PCM.load tests, `SkinOffsetTest` 4/4; verified live 2026-12-21). Submodule `ScoreDataTest.java` still unwired |
 
 ## Repository Information
 | Property | Value |
@@ -143,7 +143,7 @@ beatoraja/
 ├── .github/workflows/                # CI/CD
 │   └── gradle.yml                    # GitHub Actions
 ├── build.gradle                      # Build configuration
-├── VERSION.md                        # Version (5.238.4, canonical)
+├── VERSION.md                        # Version (5.238.5, canonical)
 ├── CHANGELOG.md                      # Release history
 ├── ROADMAP.md                        # Feature roadmap
 ├── HANDOFF.md                        # Session notes
@@ -238,3 +238,15 @@ The next feature to implement is **storyboard support** in `OsuDecoder.java`:
 - Parse storyboard elements from `[Events]` section
 - Display background animations and sprites
 - Coordinate with BGA system for unified rendering
+
+### Landed (file edit, compile/run UNVERIFIED — no shell): Events hygiene + parity pass
+- Sub-command lines (`M/F/S/V/R/C/P/L/T/A`, `MX/MY`, `_-nested`) skipped via `isStoryboardSubCommand` — they carried timings, not files, and trigger lines (`T,name,...`) previously threw on the numeric parse and aborted the whole chart.
+- Sprites/Animation register in `bgaList` (was `wavList`); static time-0 `BGAEvent` kept per documented behavior.
+- Background (`0`) sets backbmp/stagefile (reference `OSUDecoder` parity) and background/video (`0`/`1`/`Video`) now emit timed `BGAEvent`s (was commented out); malformed lines are skipped per event.
+- Breaks (`2`), Samples (`5`/`Sample` → hitsound plumbing) and shorts (`parts.length < 4` sprite lines, previously an index crash) intentionally ignored.
+- `StoryboardEvent`/`StoryboardSprite` model landed (file edit, compile/run UNVERIFIED — no shell): sub-command lines (`F/M/MX/MY/S/V/R/C/P/L/T/A`, `_-nested`) parse into timed events with raw params kept for a future renderer; each sprite flushes to one `BGAEvent` at its earliest sub-command start (0 when bare) on next top-level line, section change, or EOF. Static-image stand-in until a storyboard renderer exists.
+- Still open: storyboard renderer (engine-side sprite animation from `StoryboardEvent`s); sample volume has no timeline support.
+- Sample hitsound support: `Sample`/`5` lines register the file in `wavList` (first free slot 6+, slots 2-5 reserved) and schedule timed `NormalNote` background notes in `convert()` — reference `OSUDecoder` bgSounds parity.
+
+### Landed (file edit, compile/run UNVERIFIED — no shell): BGA null-slot guard
+- `BGAProcessor.setModel` skips null/`""` `bgaList` entries before the filesystem probe (osu charts leave most of the fixed 1295-entry table null; `resolve(null)` threw uncaught). `id`/`progress` still advance per slot so `movies[]`/cache indices match `TimeLine` BGA indices. Non-empty path untouched.

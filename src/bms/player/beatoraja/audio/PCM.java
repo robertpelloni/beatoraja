@@ -3,6 +3,7 @@ package bms.player.beatoraja.audio;
 import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.logging.Logger;
 
 import javazoom.jl.decoder.*;
@@ -17,9 +18,19 @@ import com.badlogic.gdx.utils.StreamUtils.OptimizedByteArrayOutputStream;;
  * @author exch
  */
 public class PCM {
-	// TODO: stub added to bypass LWJGL3 missing method
+	// Why: file loading was stubbed to null during the LWJGL3 migration,
+	// which silently disabled sliced key sounds (loadSlice) and PortAudio
+	// file loads. Restore direct decoding: the PCM(Path) constructor decodes
+	// mp3/ogg/wav into short[] samples, which is what the Gdx WAV-stream and
+	// slice paths consume. Failures keep the old null contract the callers
+	// already handle.
 	public static PCM load(String path, Object driver) {
-		return null;
+		try {
+			return new PCM(Paths.get(path));
+		} catch (Throwable e) {
+			Logger.getGlobal().warning("音源ファイル読み込み失敗：" + path);
+			return null;
+		}
 	}
 
 	public PCM(int channels, int sampleRate, int start, int len) {
@@ -499,10 +510,5 @@ class WavFileInputStream extends InputStream {
 		}
 		// System.out.println("read : " + pos + " data : " + result);
 		return result;
-	}
-
-	// TODO: stub added to bypass LWJGL3 missing method
-	public static PCM load(String path, Object driver) {
-		return null;
 	}
 }
