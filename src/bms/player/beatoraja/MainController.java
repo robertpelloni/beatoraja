@@ -136,6 +136,7 @@ public class MainController extends ApplicationAdapter {
 
 	private BMSPlayerInputProcessor input;
 	private bms.player.beatoraja.arena.ArenaManager arenaManager;
+	private bms.player.beatoraja.ir.RankingDataCache ircache = new bms.player.beatoraja.ir.RankingDataCache();
 	private bms.player.beatoraja.mission.MissionManager missionManager;
 	public bms.player.beatoraja.mission.MissionManager getMissionManager() {
 		return missionManager;
@@ -238,7 +239,7 @@ public class MainController extends ApplicationAdapter {
 			break;
 		}
 
-		sound = new SystemSoundManager(config);
+		sound = new SystemSoundManager(this);
 	}
 
 	public SkinOffset getOffset(int index) {
@@ -506,8 +507,8 @@ public class MainController extends ApplicationAdapter {
             }
 
             // マウスカーソル表示判定
-            if(false /* input.isMouseMoved() removed */) {
-            	// input.setMouseMoved(false);
+            if(input.getMouseMoved()) {
+            	input.setMouseMoved(false);
             	mouseMovedTime = time;
 			}
 			Gdx.input.setCursorCatched(current == bmsplayer && time > mouseMovedTime + 5000);
@@ -571,7 +572,7 @@ public class MainController extends ApplicationAdapter {
             	download.setDownloadpath(null);
             }
 			if (updateSong != null && !updateSong.isAlive()) {
-				//selector.getBarRender().updateBar();
+				selector.getBarManager().updateBar();
 				updateSong = null;
 			}
         }
@@ -629,7 +630,7 @@ public class MainController extends ApplicationAdapter {
 	}
 
 	public void saveConfig(){
-		// Config.write(config);
+		Config.write(config);
 		PlayerConfig.write(config.getPlayerpath(), player);
 		Logger.getGlobal().info("設定情報を保存");
 	}
@@ -1077,54 +1078,8 @@ public class MainController extends ApplicationAdapter {
 		}
 	}
 
-	public static class SystemSoundManager {
-		private Array<Path> bgms = new Array<Path>();
-		private Path currentBGMPath;
-		private Array<Path> sounds = new Array<Path>();
-		private Path currentSoundPath;
-
-		public SystemSoundManager(Config config) {
-			scan(Paths.get(config.getBgmpath()), bgms, "select.");
-			scan(Paths.get(config.getSoundpath()), sounds, "clear.");
-			Logger.getGlobal().info("検出されたBGM Set : " + bgms.size + " Sound Set : " + sounds.size);
-		}
-
-		public void shuffle() {
-			if(bgms.size > 0) {
-				currentBGMPath = bgms.get((int) (Math.random() * bgms.size));
-			}
-			if(sounds.size > 0) {
-				currentSoundPath = sounds.get((int) (Math.random() * sounds.size));
-			}
-			Logger.getGlobal().info("BGM Set : " + currentBGMPath + " Sound Set : " + currentSoundPath);
-		}
-
-		public Path getBGMPath() {
-			return currentBGMPath;
-		}
-
-		public Path getSoundPath() {
-			return currentSoundPath;
-		}
-
-		private void scan(Path p, Array<Path> paths, String name) {
-			if (Files.isDirectory(p)) {
-				try (Stream<Path> sub = Files.list(p)) {
-					sub.forEach(new Consumer<Path>() {
-						@Override
-						public void accept(Path t) {
-							scan(t, paths, name);
-						}
-					});
-				} catch (IOException e) {
-				}
-			} else if (p.getFileName().toString().toLowerCase().equals(name + "wav") ||
-					p.getFileName().toString().toLowerCase().equals(name + "ogg")) {
-				paths.add(p.getParent());
-			}
-
-		}
-	}
+	// (removed legacy nested SystemSoundManager stub 2026-12-21: MainController now uses the
+	// package-level bms.player.beatoraja.SystemSoundManager with full SoundType support)
 	
 	/**
 	 * メッセージ描画用クラス。
@@ -1228,14 +1183,16 @@ public class MainController extends ApplicationAdapter {
 		}
 	}
 
-	// TODO: Stub methods added for compilation
-	public Object getArenaManager() { return null; }
-	public bms.player.beatoraja.select.MusicSelector getSelector() { return null; }
+	// Compat accessors: getCurrentState/getState/showFps/getRankingDataCache are live;
+// getSelector returns the real selector field (see changeState/create); only
+	// STATE_MUSICSELECT (alias of STATE_SELECTMUSIC, no callers) and getStepUpManager
+	// (null until StepUp is ported; CourseResult null-checks it) remain shims.
+	public bms.player.beatoraja.select.MusicSelector getSelector() { return selector; }
 	public static final int STATE_MUSICSELECT = 0;
 	public MainState getCurrentState() { return currentState; }
 	public MainState getState() { return currentState; }
 	public boolean showFps = false;
-	public Object getStepUpManager() { return null; }
-	public Object getRankingDataCache() { return null; }
+	public bms.player.beatoraja.stepup.StepUpManager getStepUpManager() { return null; }
+	public bms.player.beatoraja.ir.RankingDataCache getRankingDataCache() { return ircache; }
 
 }

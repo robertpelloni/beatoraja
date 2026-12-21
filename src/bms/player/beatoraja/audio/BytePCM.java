@@ -8,10 +8,6 @@ public class BytePCM extends PCM {
 		super(channels, sampleRate, start, len); this.sample = sample;
 	}
 
-	public BytePCM getSample(int sample) {
-        return this;
-	}
-
 	/**
 	 * サンプリングレートを変更したPCMを返す
 	 * 
@@ -109,7 +105,7 @@ public class BytePCM extends PCM {
 //		if(length != orglength) {
 //			Logger.getGlobal().info("終端の無音データ除外 - " + (orglength - length) + " samples");
 //		}
-		return length > 0 ? new BytePCM(channels, sampleRate, ((PCM)this).start + start, length, this.sample) : null;
+		return length > 0 ? new BytePCM(channels, sampleRate, ((PCM)this).start + start, length, (byte[]) this.sample) : null;
 	}
 	
 	public int getAudioFormat() {

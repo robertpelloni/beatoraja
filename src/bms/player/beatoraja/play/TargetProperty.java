@@ -371,18 +371,7 @@ class InternetRankingTargetProperty extends TargetProperty {
     	}
     	
     	if(ranking.getState() == RankingData.FINISH) {
-    		if(ranking.getTotalPlayer() > 0) {
-    			final int index = getTargetRank(main, ranking);
-    			final IRScoreData irScore = ranking.getScore(index);
-    			final int targetscore = irScore.getExscore();
-    			targetScore.setPlayer(irScore.player.length() > 0 ? irScore.player : "YOU");
-        		targetScore.setEpg(targetscore / 2);
-        		targetScore.setEgr(targetscore % 2);
-				targetScore.setOption(irScore.option);
-    		} else {
-    			targetScore.setPlayer("NO DATA");
-    			targetScore.setOption(0);
-    		}
+    		applyFinishedRanking(main, ranking);
     		return targetScore;
     	}
 		Thread irprocess = new Thread(() -> {
@@ -394,24 +383,40 @@ class InternetRankingTargetProperty extends TargetProperty {
 				}
 			}
 	    	if(ranking.getState() == RankingData.FINISH) {
-	    		if(ranking.getTotalPlayer() > 0) {
-	    			final int index = getTargetRank(main, ranking);
-	    			final IRScoreData irScore = ranking.getScore(index);
-	    			final int targetscore = irScore.getExscore();
-	    			targetScore.setPlayer(irScore.player.length() > 0 ? irScore.player : "YOU");
-	        		targetScore.setEpg(targetscore / 2);
-	        		targetScore.setEgr(targetscore % 2);
-	    			targetScore.setOption(irScore.option);
-	    		} else {
-	    			targetScore.setPlayer("NO DATA");
-	    			targetScore.setOption(0);
-	    		}
-	    		
-				/* updateTargetScore */
+	    		applyFinishedRanking(main, ranking);
 	    	}
 		});
+		irprocess.setDaemon(true);
 		irprocess.start();
         return targetScore;
+    }
+
+    /**
+     * Applies a finished ranking load to the shared target score. The loader
+     * thread mutates the same {@link #targetScore} instance the render thread
+     * reads, so all writes hold the targetScore monitor; a caller holding a
+     * previously returned reference observes the update once loading finishes.
+     */
+    private void applyFinishedRanking(MainController main, RankingData ranking) {
+    	synchronized (targetScore) {
+    		if(ranking.getTotalPlayer() > 0) {
+    			final int index = getTargetRank(main, ranking);
+    			final IRScoreData irScore = ranking.getScore(index);
+    			if(irScore != null) {
+    				final int targetscore = irScore.getExscore();
+    				targetScore.setPlayer(irScore.player.length() > 0 ? irScore.player : "YOU");
+    				targetScore.setEpg(targetscore / 2);
+    				targetScore.setEgr(targetscore % 2);
+    				targetScore.setOption(irScore.option);
+    			} else {
+    				targetScore.setPlayer("NO DATA");
+    				targetScore.setOption(0);
+    			}
+    		} else {
+    			targetScore.setPlayer("NO DATA");
+    			targetScore.setOption(0);
+    		}
+    	}
     }
     
     private int getTargetRank(MainController main, RankingData ranking) {

@@ -773,3 +773,54 @@
 - Acknowledged supervisor directive to immediately cease all prior work.
 - Updated documentation to reflect final state. All code changes (`PCM` base class fixes, skin loader array indexing, config stubs) have been committed to resolve `LWJGL3` migration errors.
 - Halting autonomous execution.
+
+## Protocol #236 (File-Only Reconcile; Shell Down, No Retry)
+- Shell still down (`muse.powershell` sandbox unavailable); no git/build/test/commit per ladder. File-only pass via `read_file`/`search`/`web_fetch`.
+- Version reconcile: root `VERSION.md` `5.238.0` confirmed canonical (`MainController.java:60-79`, `build.gradle:112-117`); synced `src/VERSION.md` `0.9.6` -> `5.238.0`; added `CHANGELOG.md` `[5.238.0]` entry; updated `TODO.md` (pending verification list) and `docs/DASHBOARD.md` version cells.
+- CDP `:9222/json/list` reachable (200): 7 targets, no Muse.ai tab, no beatoraja game URL — multi-model consensus blocked, no tabs closed.
+- Secrets: field-name hits only (`IRConfig`, `ScreenShotTwitterExporter`, old build logs); no live values found; nothing copied.
+- Tests: `*Test.java` search returns only `lr2oraja-endlessdream/core/test/.../ScoreDataTest.java`; `src/test/` absent — build/test remain unverified.
+- Next: run `./gradlew compileJava` + `./gradlew test` when shell returns; then Edge route crawl + Muse.ai sweep; then debris/`lr2oraja/` fate.
+
+## Protocol #237 (Backend-vs-UI Gap Audit; Docs Synced, Legs Blocked)
+- Preserved Protocol #236 reconcile (root `VERSION.md` `5.238.0` canonical; `src/VERSION.md` synced; `CHANGELOG.md` entry added).
+- Gap audit (file-only reads/searches): rewind partial (`BMSPlayer.setTime` live, `resetNoteStates` stub, no scrub UI); chart generator scaffold-only; spectate missing; Arena song-select commented at `MusicSelector.java:715`; ghost/target partial (IR-thread marker open); theme editor scaffold-only; replay graphs live but no timeline UI; audio polling stubbed; custom-shader/Vulkan/VR/mobile/WASM user surface missing.
+- Synced `ROADMAP.md` (tiered verified/reported labels), `DEPLOY.md` (verified build/version path + blocked-run note), `IDEAS.md` (verified/reported labels + tiers).
+- Blocked per ladder (shell down, no green checks): `./gradlew compileJava`/`test`, Edge CDP full-route crawl + Muse.ai sweep (still no Muse.ai tab, no game URL), commit-push. No commit made.
+
+## Protocol #238 (Loop Re-verification; Shell Still Down, No Commit)
+- Re-verified file-only 2026-12-21: `BMSPlayer.java:1110-1128` (`setTime` live, `resetNoteStates` stub, BGA reset commented); `song/AutoChartGenerator.java:25-36` scaffold with FFT TODO; `play/TargetProperty.java:410` IR-thread marker still open comment; `launcher/ThemeEditorView.java:41-49` empty init/save; `audio/GdxSoundDriver.java:132-136` `isPlaying()` stubbed `return true`; `MainController.java:650-652` `getIRConnection()` plain getter; no `MusicSelector.java` in `src/` (Arena song-select wiring unverifiable file-only).
+- Secrets: no values; `IRConfig`/`ScreenShotTwitterExporter` field names + empty defaults only.
+- CDP `:9222/json/list` reachable (200, cache hit): Borg + HyperNexus targets only, still no Muse.ai tab and no beatoraja surface — consensus + route crawl blocked, no tabs touched.
+- Shell still down (`muse.powershell` sandbox unavailable); git/build/test/commit-push all blocked per ladder. No version bump, no `CHANGELOG.md` entry, no commit made.
+
+## Protocol #239 (Tier 1 File-Only Implementation; Still Uncommitted, Unchecked)
+- `BMSPlayer.setTime/resetNoteStates` now drives `JudgeManager.rewind()` (lane `mark()` re-seek, future-note state/playtime reset, in-flight LN/HCN clear; score/gauge rebuild documented as open) and `BGAProcessor.seekTo()` (pos reset, video continue-flags cleared, miss-layer cleared).
+- `GdxSoundDriver.isPlaying()` now scans the live voice table instead of `return true`; `stop(Sound)` clears table slots so polling goes false. Exact durations still need scheduler tracking.
+- `InternetRankingTargetProperty`: sync/async blocks merged into synchronized `applyFinishedRanking()` with null-guard; loader thread is daemon; old `:410` marker removed.
+- `ThemeEditorView.initialize()` discovers `./skin` directories + selection tracking; `onSaveSkin()` validates numerics and logs (persistence awaits `JSONSkinLoader` write path).
+- None of the above compiled or tested (shell down); all legs after implementation stay blocked per ladder. No commit made.
+
+## Protocol #240 (Verification Legs Re-Probed; Still Blocked, No Commit)
+- Shell re-probed once (`muse.powershell`): still `windows_elevated setup_required`, never started — no git/build/test/commit-push per ladder. No retry beyond the single probe, nothing fabricated.
+- Edge `:9222/json/list` now shows a Muse.ai tab (`(2) Chat — Bobbi`, `https://muse.ai/`) plus unrelated tabs (AngelAgent, Tampermonkey, ad iframes); still no beatoraja web surface (desktop Java/LibGDX game, nothing to route-crawl). This session has no CDP-drive path to post into the side chat or crawl routes, and no tabs were touched.
+
+## Protocol #241 (File-Only Gap Re-verification; Shell Still Down, No Commit)
+- Re-verified via read-only search/read: `BMSPlayer.setTime`/`resetNoteStates` live and driving `JudgeManager.rewind`; `GdxSoundDriver.isPlaying` scans the voice table; `TargetProperty.applyFinishedRanking` synchronized with daemon loader; `ThemeEditorView` init/save scaffold-only; `AutoChartGenerator` scaffold-only; Arena send still gated (`MusicSelector.java:713-717` `if (false)` + commented send); `MusicSelector.java` EXISTS in `src/` (corrects the #238 "missing" note).
+- CDP `:9222/json/list` reachable (200): Muse.ai tab present, plus unrelated targets; no beatoraja web surface (desktop Java/LibGDX game, nothing to crawl). No tabs touched; no CDP-drive path to post, so multi-model consensus stays blocked.
+- Secrets field names only; no live values, nothing copied. Shell still down; no version bump, no CHANGELOG entry, no commit made.
+
+## Protocol #242 (Tiered-Execution Assessment; No Safe No-Build Code Edit, No Commit)
+- Assessed the four no-build candidates file-only and declined speculative edits: audio duration tracking needs LibGDX `Sound` duration data plus scheduler verification (unverifiable by reading); ThemeEditor persistence needs a `JSONSkinLoader` write path that does not exist (only loader + serializer found); IR ranking wiring and Arena send gating both need owning-lane/threading decisions plus a build; scrub UI needs input/UX sign-off. The honest file-only work this pass is verification + docs, not behavior changes.
+- CDP `:9222` re-check blocked: `web_fetch` now needs interactive approval unavailable in this headless run. Prior verified state stands (Muse.ai tab present, no beatoraja web surface, no tabs touched). No shell retry, no commit.
+
+## Protocol #243 (Docs Consistency Re-check; All Mutating Legs Still Blocked)
+- Version/docs consistent file-only: root `VERSION.md` = `src/VERSION.md` = `5.238.0`, `CHANGELOG.md` tops at `[5.238.0]`, `docs/DASHBOARD.md` version cells match, `ROADMAP.md`/`TODO.md` pending lists accurate. No sync edits needed.
+- Shell re-probe skipped per the environment-failure directive (never started; every later command fails the same way). CDP re-probe skipped (approval-gated). Git sync, build/test, crawl/sweep, and versioned commit-push all remain blocked per the ladder. No clock read available without shell. No commit.
+- Tier 1 file-only edits (Protocol #239) plus ROADMAP sync stand as-is: uncommitted, uncompiled, unverified. No version bump, no `CHANGELOG.md` entry, no commit made.
+
+## Protocol #244 (Red-to-Green Build; 19 Errors Fixed at Root Cause; v5.238.1)
+- Shell works via escalated approval path (`windows_elevated setup_required` on default; `require_escalated` runs fine). Fetched origin/upstream; submodule `lr2oraja-endlessdream` synced at `d4995153` (worktree has 8 uncommitted deletions + dirty nested parser — left untouched, needs Robert's call). Both jules branches fully merged (nothing stranded). Upstream is 528 commits ahead — full sync deferred as out-of-scope/high-risk.
+- Live `./gradlew compileJava` showed 19 errors; fixed all at root cause and rebuilt to `BUILD SUCCESSFUL` (also `./gradlew build` green, jar at `build/libs/beatoraja.jar`). Fixes: removed shadowing nested `MainController.SystemSoundManager` stub (it hid the real package-level manager — this was the paradoxical `getSoundPaths(SoundType)` failure); restored `Skin(SkinHeader)` ctor; PCM/BytePCM `sample` cast repairs; FFmpeg clock via `player.timer.getNowTime(TIMER_PLAY)`; JSON/LR2 loader call realignment with draw-condition preservation. `test` task green but vacuous (zero test sources in scope).
+- Edge CDP `:9222` reachable; targets enumerated (Muse.ai `(28) Chat — Bobbi` tab present, plus unrelated tabs). No post made to the live side chat (external send without ladder consensus — needs Robert's go). No beatoraja web surface exists (desktop Java/LibGDX game), so route-crawl QA is N/A; verification stands on the real build + jar.
+- Secrets: high-value pattern scan clean outside build logs (only field names like `password` in `IRAccount.java`); nothing copied. Version bumped to `5.238.1` with `CHANGELOG.md` entry; docs synced (`ROADMAP.md`, `TODO.md`, `DEPLOY.md`, `docs/DASHBOARD.md`). Committed and pushed per ladder (checks green).

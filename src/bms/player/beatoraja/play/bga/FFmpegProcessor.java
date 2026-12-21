@@ -131,11 +131,11 @@ public class FFmpegProcessor implements MovieProcessor {
 					// フレームレートが大きすぎる場合は手動で修正(暫定処置)
 					fps = 30;
 				}
-				long start = player != null ? player.getNowTime() - player.getTimer()[TIMER_PLAY] : (System.nanoTime() / 1000000);
+				long start = player != null ? player.timer.getNowTime(TIMER_PLAY) : (System.nanoTime() / 1000000);
 				int framecount = 0;
 				Frame frame = null;
 				while (!stop) {
-					final long time = (player != null ? player.getNowTime() - player.getTimer()[TIMER_PLAY] : (System.nanoTime() / 1000000)) - start;
+					final long time = (player != null ? player.timer.getNowTime(TIMER_PLAY) : (System.nanoTime() / 1000000)) - start;
 					if (time >= framecount * 1000 / fps) {
 						while (time >= framecount * 1000 / fps || framecount % fpsd != 0) {
 							frame = grabber.grabImage();
@@ -179,7 +179,7 @@ public class FFmpegProcessor implements MovieProcessor {
 						pixmap = null;
 						grabber.start();
 //						grabber.restart();
-						start = player != null ? player.getNowTime() - player.getTimer()[TIMER_PLAY] : (System.nanoTime() / 1000000);
+						start = player != null ? player.timer.getNowTime(TIMER_PLAY) : (System.nanoTime() / 1000000);
 						framecount = 0;
 //						System.out.println("movie restart - starttime : " + start);
 					}

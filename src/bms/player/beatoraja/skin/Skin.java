@@ -6,6 +6,7 @@ import bms.player.beatoraja.SkinConfig.Offset;
 
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.utils.IntArray;
+import com.badlogic.gdx.utils.IntMap;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 
 import java.util.*;
@@ -122,8 +123,18 @@ public class Skin {
 		this.fixopt = fixopt;
 	}
 
+	public Skin(SkinHeader header) {
+		this(header.getSourceResolution() != null ? header.getSourceResolution() : Resolution.SD,
+				header.getDestinationResolution() != null ? header.getDestinationResolution() : Resolution.SD);
+		this.header = header;
+	}
+
 	public void add(SkinObject object) {
 		objects.add(object);
+	}
+
+	public void setMouseRect(SkinObject object, float x, float y, float w, float h) {
+		object.setMouseRect(x * dw, y * dh, w * dw, h * dh);
 	}
 
 	public void setDestination(SkinObject object, long time, float x, float y, float w, float h, int acc, int a,
@@ -320,6 +331,14 @@ public class Skin {
 
 	public void setOffset(Map<Integer, Offset> offset) {
 		this.offset = offset;
+	}
+
+	public void setOffset(IntMap<Offset> offset) {
+		Map<Integer, Offset> map = new HashMap<Integer, Offset>();
+		for (IntMap.Entry<Offset> e : offset) {
+			map.put(e.key, e.value);
+		}
+		this.offset = map;
 	}
 
 	public float getWidth() {

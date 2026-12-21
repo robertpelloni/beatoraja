@@ -54,9 +54,9 @@ public final class MusicSelectInputProcessor {
     public MusicSelectInputProcessor(MusicSelector select) {
         this.select = select;
 
-        durationlow = 0;
-        durationhigh = 0;
-        analogTicksPerScroll = 0;
+        durationlow = select.main.getConfig().getScrollDurationLow();
+        durationhigh = select.main.getConfig().getScrollDurationHigh();
+        analogTicksPerScroll = select.main.getConfig().getAnalogTicksPerScroll();
     }
 
     public void input() {
@@ -370,7 +370,7 @@ public final class MusicSelectInputProcessor {
             select.execute(MusicSelectCommand.COPY_SHA256_HASH);
         }
 
-        if (input.isExitPressed()) {
+        if (input.isControlKeyPressed(ControlKeys.ESCAPE)) {
             select.main.exit();
         }
     }

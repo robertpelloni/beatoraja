@@ -8,8 +8,11 @@ import javafx.scene.control.TextField;
 import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
 
+import java.io.File;
 import java.net.URL;
+import java.util.Arrays;
 import java.util.ResourceBundle;
+import java.util.logging.Logger;
 
 /**
  * Placeholder controller for the In-Game Theme/Skin WYSIWYG Editor.
@@ -39,12 +42,40 @@ public class ThemeEditorView implements Initializable {
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
-        // Initialization logic for populating activeObjectsList 
-        // with parsed JSON/Lua skin objects.
+        final File skinDir = new File("skin");
+        final File[] skins = skinDir.isDirectory() ? skinDir.listFiles(File::isDirectory) : null;
+        if (skins != null && skins.length > 0) {
+            Arrays.stream(skins).map(File::getName).sorted().forEach(skinSelector.getItems()::add);
+            skinSelector.getSelectionModel().selectFirst();
+        } else {
+            activeObjectsList.getItems().add("(no skins found in ./skin)");
+        }
+        skinSelector.getSelectionModel().selectedItemProperty().addListener((obs, oldSkin, newSkin) -> {
+            activeObjectsList.getItems().clear();
+            if (newSkin != null) {
+                // Per-object listing awaits JSONSkinLoader schema mapping;
+                // selection at least tracks the active skin directory.
+                activeObjectsList.getItems().add("(object listing for '" + newSkin + "' is not wired yet)");
+            }
+        });
     }
-    
+
     @FXML
     public void onSaveSkin() {
-        // Serializes modified dstX, dstY back to the selected skin.json
+        for (TextField field : new TextField[] { dstXField, dstYField, scaleXField, scaleYField }) {
+            final String text = field.getText();
+            if (text != null && !text.isEmpty()) {
+                try {
+                    Double.parseDouble(text);
+                } catch (NumberFormatException e) {
+                    Logger.getGlobal().warning("ThemeEditor: ignoring non-numeric value '" + text + "'");
+                    return;
+                }
+            }
+        }
+        // Serializing back to skin.json awaits a JSONSkinLoader write path;
+        // validated values are logged for now so nothing is silently dropped.
+        Logger.getGlobal().info("ThemeEditor: validated skin edit for '"
+                + skinSelector.getSelectionModel().getSelectedItem() + "' (persistence pending)");
     }
 }

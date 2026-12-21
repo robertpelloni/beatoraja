@@ -56,7 +56,7 @@ public class MusicDecide extends MainState {
 			if (input.getKeystate()[0] || input.getKeystate()[2] || input.getKeystate()[4] || input.getKeystate()[6] || input.startPressed()) {
 				timer.setTimerOn(TIMER_FADEOUT);
 			}
-			if (input.isExitPressed() || (input.startPressed() && input.isSelectPressed())) {
+			if (input.isControlKeyPressed(ControlKeys.ESCAPE) || (input.startPressed() && input.isSelectPressed())) {
 				cancel = true;
 				timer.setTimerOn(TIMER_FADEOUT);
 			}

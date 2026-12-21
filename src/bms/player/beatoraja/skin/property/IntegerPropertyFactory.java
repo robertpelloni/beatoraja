@@ -1224,7 +1224,7 @@ public class IntegerPropertyFactory {
 				pc = state.resource.getPlayerConfig().getPlayConfig(state.resource.getPlayerConfig().getMode()).getPlayconfig();
 			}
 			if (pc != null) {
-				return pc.getHidden() > 0 ? 1 : 0;
+				return state.main.getConfig().isEnablehidden() ? 1 : 0;
 			}
 			return Integer.MIN_VALUE;
 		}),
@@ -1238,7 +1238,7 @@ public class IntegerPropertyFactory {
 			}
 			if (pc != null) {
 				final String[] algorithms = {JudgeAlgorithm.Combo.name(), JudgeAlgorithm.Duration.name(), JudgeAlgorithm.Lowest.name()};
-				final String jt = "0";
+				final String jt = state.main.getConfig().getJudgetype();
 				for (int i = 0; i < algorithms.length; i++) {
 					if (jt.equals(algorithms[i])) {
 						return i;

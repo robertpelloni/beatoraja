@@ -3,13 +3,13 @@
 ## Project Status
 | Property | Value |
 |----------|-------|
-| **Version** | 0.9.7 |
-| **Date** | 2025-12-28 |
+| **Version** | 5.238.1 (per root `VERSION.md`, canonical; `src/VERSION.md` synced 2026-12-21; `CHANGELOG.md` entry added for 5.238.1) |
+| **Date** | 2026-12-16 |
 | **Build System** | Gradle 8.5 |
 | **Java Version** | Java 21 |
 | **Backend** | LWJGL 3 / LibGDX 1.12.1 |
-| **Build Status** | ✅ Passing |
-| **Test Status** | ✅ 13 test classes, 180+ tests passing |
+| **Build Status** | ✅ Green — `./gradlew compileJava` and `./gradlew build` both `BUILD SUCCESSFUL` (verified live 2026-12-21) |
+| **Test Status** | ⚠️ `test` task green but vacuous (`NO-SOURCE`); zero test classes in scope (`src/test/` absent; `ScoreDataTest.java` lives in submodule, unwired) |
 
 ## Repository Information
 | Property | Value |
@@ -17,7 +17,7 @@
 | **Origin** | https://github.com/robertpelloni/beatoraja.git |
 | **Upstream** | https://github.com/exch-bms2/beatoraja.git |
 | **Default Branch** | master |
-| **Submodules** | None (dependencies via Gradle + `lib/`) |
+| **Submodules** | `lr2oraja-endlessdream` (per `.gitmodules`); top-level `lr2oraja/` dir fate undecided |
 
 ---
 
@@ -143,7 +143,7 @@ beatoraja/
 ├── .github/workflows/                # CI/CD
 │   └── gradle.yml                    # GitHub Actions
 ├── build.gradle                      # Build configuration
-├── VERSION.md                        # Version (0.9.7)
+├── VERSION.md                        # Version (5.238.0, canonical)
 ├── CHANGELOG.md                      # Release history
 ├── ROADMAP.md                        # Feature roadmap
 ├── HANDOFF.md                        # Session notes

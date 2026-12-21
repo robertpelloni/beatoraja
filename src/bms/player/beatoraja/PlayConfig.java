@@ -412,8 +412,9 @@ public class PlayConfig {
 	}
 
 
-	// TODO: Stub methods
+	private int pacemakerType = 0;
 	public int getHidden() { return 0; }
-	public int getPacemakerType() { return 0; }
+	public int getPacemakerType() { return pacemakerType; }
+	public void setPacemakerType(int pacemakerType) { this.pacemakerType = pacemakerType; }
 
 }

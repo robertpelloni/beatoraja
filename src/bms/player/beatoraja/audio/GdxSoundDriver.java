@@ -29,7 +29,7 @@ public class GdxSoundDriver extends AbstractAudioDriver<Sound> {
 	private int soundPos = 0;
 
 	public GdxSoundDriver(Config config) {
-		super(1 /* config.getSongResourceGen() */);
+		super(config.getSongResourceGen());
 		channels = 2;
 		for (int i = 0; i < sounds.length; i++) {
 			sounds[i] = new SoundInstance();
@@ -130,19 +130,41 @@ public class GdxSoundDriver extends AbstractAudioDriver<Sound> {
 	
 	@Override
 	protected boolean isPlaying(Sound id) {
-		// Conceptually implemented: LibGDX Sound lacks native isPlaying().
-		// A full implementation requires tracking the duration via a task scheduler.
-		return true;
+		// LibGDX Sound exposes no native isPlaying(), so consult the live
+		// voice table instead: the id counts as playing while a slot still
+		// references it. Stopped voices are cleared by stop(), and slots are
+		// recycled round-robin on play(), so a stale slot can over-report —
+		// exact polling would need duration tracking via a task scheduler.
+		if (id == null) {
+			return false;
+		}
+		synchronized (lock) {
+			for (SoundInstance instance : sounds) {
+				if (instance != null && instance.sound == id) {
+					return true;
+				}
+			}
+		}
+		return false;
 	}
 
 	@Override
 	protected void stop(Sound id) {
+		if (id == null) {
+			return;
+		}
 		if (soundthread) {
 			mixer.stop(id, 0);
 		} else {
 			synchronized (lock) {
-				id.stop();			
-			}			
+				id.stop();
+				for (SoundInstance instance : sounds) {
+					if (instance != null && instance.sound == id) {
+						instance.sound = null;
+						instance.id = -1;
+					}
+				}
+			}
 		}
 	}
 

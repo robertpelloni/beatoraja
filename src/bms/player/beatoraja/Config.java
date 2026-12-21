@@ -129,8 +129,6 @@ public class Config {
 	 */
 	private int fixhispeed = FIX_HISPEED_MAINBPM;
 
-	private boolean enableHispeedAutoAdjust = false;
-	
 	private boolean enablehidden = false;
 	private String judgetype = "0";
 	private boolean enableConstant = false;
@@ -162,6 +160,9 @@ public class Config {
 	public void setHidden(float hidden) { this.hidden = hidden; }
 
 	public boolean isEnablehidden() { return enablehidden; }
+	public void setEnablehidden(boolean enablehidden) { this.enablehidden = enablehidden; }
+	public String getJudgetype() { return judgetype; }
+	public void setJudgetype(String judgetype) { this.judgetype = judgetype; }
 
 
 	private float hispeedMargin = 0.25f;
@@ -837,8 +838,12 @@ public class Config {
 	}
 
 	// TODO: Stub methods added for compilation
-	public int getSongResourceGen() { return 1; }
-	public boolean isShowNoSongExistingBar() { return false; }
+	private int songResourceGen = 1;
+	public int getSongResourceGen() { return songResourceGen; }
+	public void setSongResourceGen(int songResourceGen) { this.songResourceGen = songResourceGen; }
+	private boolean showNoSongExistingBar = true;
+	public boolean isShowNoSongExistingBar() { return showNoSongExistingBar; }
+	public void setShowNoSongExistingBar(boolean showNoSongExistingBar) { this.showNoSongExistingBar = showNoSongExistingBar; }
 	public int getMaxSearchBarCount() { return 10; }
 	public int getSkinResolution() { return 0; }
 	public boolean isSetClipboardWhenScreenshot() { return false; }
@@ -851,18 +856,33 @@ public class Config {
 	public static final java.nio.file.Path configpath = java.nio.file.Paths.get("config.json");
 	public static Config read() { return new Config(); }
 	public static void write(Config config) {}
-	public int getScrollDurationLow() { return 0; }
-	public int getScrollDurationHigh() { return 0; }
-	public int getAnalogTicksPerScroll() { return 0; }
+	private int scrolldurationlow = 300;
+	private int scrolldurationhigh = 50;
+	private boolean analogScroll = true;
+	private int analogTicksPerScroll = 3;
+	public int getScrollDurationLow() { return scrolldurationlow; }
+	public int getScrollDurationHigh() { return scrolldurationhigh; }
+	public void setScrollDurationLow(int scrolldurationlow) { this.scrolldurationlow = scrolldurationlow; }
+	public void setScrollDurationHigh(int scrolldurationhigh) { this.scrolldurationhigh = scrolldurationhigh; }
+	public boolean isAnalogScroll() { return analogScroll; }
+	public void setAnalogScroll(boolean analogScroll) { this.analogScroll = analogScroll; }
+	public int getAnalogTicksPerScroll() { return analogTicksPerScroll; }
+	public void setAnalogTicksPerScroll(int analogTicksPerScroll) { this.analogTicksPerScroll = Math.max(analogTicksPerScroll, 1); }
 	public String getSystemfontpath() { return ""; }
-	public int getIrSendCount() { return 1; }
+	private int irSendCount = 5;
+	public int getIrSendCount() { return irSendCount; }
+	public void setIrSendCount(int irSendCount) { this.irSendCount = irSendCount; }
 	public static final int PACEMAKER_RIVAL = 0;
-	public String getSkinpath() { return ""; }
-	public int getSongPreview() { return 0; }
-	public static final int PACEMAKER_BEST = 0;
-	public static final int PACEMAKER_AAA = 0;
-	public static final int PACEMAKER_AA = 0;
-	public static final int PACEMAKER_A = 0;
-	public static class SongPreview { public static final int NONE = 0; }
+	private String skinpath = "skin";
+	public String getSkinpath() { return skinpath; }
+	public void setSkinpath(String skinpath) { this.skinpath = skinpath; }
+	private int songpreview = SongPreview.LOOP;
+	public int getSongPreview() { return songpreview; }
+	public void setSongPreview(int songpreview) { this.songpreview = songpreview; }
+	public static final int PACEMAKER_BEST = 1;
+	public static final int PACEMAKER_AAA = 2;
+	public static final int PACEMAKER_AA = 3;
+	public static final int PACEMAKER_A = 4;
+	public static class SongPreview { public static final int NONE = 0; public static final int ONCE = 1; public static final int LOOP = 2; }
 
 }

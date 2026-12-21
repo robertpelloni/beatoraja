@@ -79,7 +79,7 @@ public class BGAProcessor {
 		blanktex = new Texture(blank);
 		blank.dispose();
 
-		mpgresource = new ResourcePool<String, MovieProcessor>(Math.max(1, 1)) {
+		mpgresource = new ResourcePool<String, MovieProcessor>(Math.max(config.getSongResourceGen(), 1)) {
 			@Override
 			protected MovieProcessor load(String key) {
 				FFmpegProcessor mm = new FFmpegProcessor(config.getFrameskip());
@@ -92,7 +92,7 @@ public class BGAProcessor {
 				resource.dispose();
 			}
 		};
-		cache = new BGImageProcessor(256, Math.max(1, 1));
+		cache = new BGImageProcessor(256, Math.max(config.getSongResourceGen(), 1));
 		image = new TextureRegion();
 	}
 
@@ -235,6 +235,25 @@ public class BGAProcessor {
 		}
 		resetCurrentlyPlayingBGA();
 		time = 0;		
+	}
+
+	/**
+	 * Re-seeks the BGA timeline to the given time (ms), e.g. after a
+	 * practice-mode rewind. Resets the scan position so past BGA/layer
+	 * changes are re-evaluated, and clears the video continue flags so
+	 * movie frames re-seek instead of continuing from the old position.
+	 * The next {@link #prepareBGA(long)} calls resume incremental scanning.
+	 *
+	 * @param time target time in ms
+	 */
+	public synchronized void seekTo(long time) {
+		pos = 0;
+		resetCurrentlyPlayingBGA();
+		misslayertime = 0;
+		rbga = false;
+		rlayer = false;
+		this.time = -1;
+		prepareBGA(Math.max(time, 0));
 	}
 
 	private void resetCurrentlyPlayingBGA() {

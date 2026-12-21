@@ -52,6 +52,13 @@ public class PCM {
 	 * PCMデータ
 	 */
 	public Object sample;
+	/**
+	 * 開始サンプル位置 (channels込み)。FloatPCM/BytePCMと共有する file-only 復旧用。
+	 * Why: PCM(int,int,int,int) が this.start/this.len に代入するが宣言が欠落し、
+	 * BytePCM/TimeStretchProcessor の ((PCM)this).start 参照と合わせて赤ビルドの原因になる。
+	 */
+	public int start;
+	public int len;
 
 	public PCM() {
 
@@ -127,13 +134,13 @@ public class PCM {
 
 		if (bitsPerSample == 8) {
 			this.sample = new short[bytes];
-			for (int i = 0; i < sample.length; i++) {
+			for (int i = 0; i < ((short[])this.sample).length; i++) {
 				((short[])this.sample)[i] = (short) ((((short) pcm[i]) - 128) * 256);
 			}
 		} else if (bitsPerSample == 16) {
 			// final long time = System.nanoTime();
 			this.sample = new short[bytes / 2];
-			for (int i = 0; i < sample.length; i++) {
+			for (int i = 0; i < ((short[])this.sample).length; i++) {
 				((short[])this.sample)[i] = (short) ((pcm[i * 2] & 0xff) | (pcm[i * 2 + 1] << 8));
 			}
 
@@ -208,7 +215,7 @@ public class PCM {
 	}
 
 	public short[] getSample() {
-		return sample;
+		return (short[]) sample;
 	}
 
 	/**

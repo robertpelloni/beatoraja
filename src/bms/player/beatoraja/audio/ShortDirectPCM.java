@@ -5,8 +5,9 @@ import java.nio.file.Path;
 
 public class ShortDirectPCM extends PCM {
 
-	ShortDirectPCM(int channels, int sampleRate, int start, int len, ByteBuffer sample) throws java.io.IOException {
-        super(null);
+	ShortDirectPCM(int channels, int sampleRate, int start, int len, ByteBuffer sample) {
+        super(channels, sampleRate, start, len);
+        this.sample = sample;
 	}
 
 	public ShortDirectPCM getSample(int sample) {

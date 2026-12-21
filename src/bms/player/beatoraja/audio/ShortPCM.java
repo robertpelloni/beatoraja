@@ -4,8 +4,9 @@ import java.nio.file.Path;
 
 public class ShortPCM extends PCM {
 
-	ShortPCM(int channels, int sampleRate, int start, int len, short[] sample) throws java.io.IOException {
-        super(null);
+	ShortPCM(int channels, int sampleRate, int start, int len, short[] sample) {
+        super(channels, sampleRate, start, len);
+        this.sample = sample;
 	}
 
 	public ShortPCM getSample(int sample) {

@@ -70,15 +70,15 @@ public class InputManager {
 		Gdx.input.setCursorCatched(isPlayState && time > mouseMovedTime + 5000);
 
 		// FPS表示切替
-		if (input.isPressed(KeyCommand.SHOW_FPS)) {
+		if (input.isActivated(KeyCommand.SHOW_FPS)) {
 			main.showFps = (!main.showFps);
 		}
 		// Debug表示切替
-		if (input.isPressed(KeyCommand.TOGGLE_DEBUG)) {
+		if (input.isActivated(KeyCommand.TOGGLE_DEBUG)) {
 			//////MainController.debug = !MainController.debug;
 		}
 		// fullscrees - windowed
-		if (input.isPressed(KeyCommand.SWITCH_SCREEN_MODE)) {
+		if (input.isActivated(KeyCommand.SWITCH_SCREEN_MODE)) {
 			boolean fullscreen = Gdx.graphics.isFullscreen();
 			Graphics.DisplayMode currentMode = Gdx.graphics.getDisplayMode();
 			if (fullscreen) {

@@ -14,6 +14,7 @@ import bms.player.beatoraja.*;
 import bms.player.beatoraja.config.SkinConfigurationSkin;
 import bms.player.beatoraja.play.bga.BGAProcessor;
 import bms.player.beatoraja.skin.*;
+import bms.player.beatoraja.skin.property.BooleanProperty;
 import bms.player.beatoraja.skin.SkinHeader.CustomItem;
 import bms.player.beatoraja.skin.lua.SkinLuaAccessor;
 
@@ -390,12 +391,14 @@ public class JSONSkinLoader extends SkinLoader {
 				a.g = (a.g == Integer.MIN_VALUE ? prev.g : a.g);
 				a.b = (a.b == Integer.MIN_VALUE ? prev.b : a.b);
 			}
+			int[] destop = dst.op != null ? dst.op : new int[0];
+			skin.setDestination(obj, a.time, a.x, a.y, a.w, a.h, a.acc, a.a, a.r, a.g, a.b, dst.blend, dst.filter,
+					a.angle, dst.center, dst.loop, dst.timer != null ? dst.timer.getTimerId() : 0, destop);
 			if(dst.draw != null) {
-				skin.setDestination(obj, a.time, a.x, a.y, a.w, a.h, a.acc, a.a, a.r, a.g, a.b, dst.blend, dst.filter,
-						a.angle, dst.center, dst.loop, dst.timer != null ? dst.timer.getTimerId() : 0, dst.draw != null ? dst.draw : new int[0]);
-			} else {
-				skin.setDestination(obj, a.time, a.x, a.y, a.w, a.h, a.acc, a.a, a.r, a.g, a.b, dst.blend, dst.filter,
-						a.angle, dst.center, dst.loop, dst.timer != null ? dst.timer.getTimerId() : 0, dst.op != null ? dst.op : new int[0]);
+				BooleanProperty[] draw = obj.getDrawCondition();
+				BooleanProperty[] newdraw = Arrays.copyOf(draw, draw.length + 1);
+				newdraw[draw.length] = dst.draw;
+				obj.setDrawCondition(newdraw);
 			}
 			if (dst.mouseRect != null) {
 				//////skin.setMouseRect(obj, dst.mouseRect.x, dst.mouseRect.y, dst.mouseRect.w, dst.mouseRect.h);

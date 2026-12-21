@@ -111,7 +111,7 @@ public class MusicResult extends AbstractResult {
 						}
 						irsend++;
 						succeed &= irc.send();
-						if (0 < 0 || 0 > main.getConfig().getIrSendCount()) {
+						if (irc.retry < 0 || irc.retry > main.getConfig().getIrSendCount()) {
 							removeIrSendStatus.add(irc);
 						}
 					} catch (Exception e) {
@@ -287,7 +287,7 @@ public class MusicResult extends AbstractResult {
 					}
 				}
 
-				if (inputProcessor.isExitPressed() || inputProcessor.startPressed()) {
+				if (inputProcessor.isControlKeyPressed(ControlKeys.ESCAPE) || inputProcessor.startPressed()) {
 					ok = true;
 				}
 

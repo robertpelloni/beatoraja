@@ -541,7 +541,7 @@ public class PlayConfigurationView implements Initializable {
 
 		commitPlayer();
 
-		/* Config.write(config); */
+		Config.write(config);
 
 		tableController.commit();
 	}

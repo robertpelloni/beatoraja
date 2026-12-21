@@ -427,8 +427,8 @@ public class BMSPlayer extends MainState {
 		int gaugeType = replay != null ? replay.gauge : config.getGauge();
 
 		// Arena Rule Override
-		if (false) {
-			//gaugeType = main.getArenaManager().getRuleGauge();
+		if (main.getArenaManager() != null && main.getArenaManager().getRuleGauge() != -1) {
+			gaugeType = main.getArenaManager().getRuleGauge();
 			Logger.getGlobal().info("Arena Rule Applied: Gauge " + gaugeType);
 		}
 
@@ -460,7 +460,9 @@ public class BMSPlayer extends MainState {
 		// Initialize Arena Mode if playing Battle/DP and configured
 		// For now, we activate Arena Logic if we are in Battle mode (doubleoption >= 2)
 		if (playinfo.doubleoption >= 2) {
-			//main.getArenaManager().addPlayer("2P");
+			if (main.getArenaManager() != null) {
+				main.getArenaManager().addPlayer("2P");
+			}
 			Logger.getGlobal().info("Arena Mode Initialized (2P added)");
 		}
 
@@ -502,10 +504,10 @@ public class BMSPlayer extends MainState {
 		final SystemSoundManager.SoundType[] guideses = {GUIDESE_PG,GUIDESE_GR,GUIDESE_GD,GUIDESE_BD,GUIDESE_PR,GUIDESE_MS};
 		for(int i = 0;i < 6;i++) {
 			if(config.isGuideSE()) {
-				//Path[] paths = main.getSoundManager().getSoundPaths(guideses[i]);
-				if(false) {
-					//main.getAudioProcessor().setAdditionalKeySound(i, true, paths[0].toString());
-					//main.getAudioProcessor().setAdditionalKeySound(i, false, paths[0].toString());
+				Path[] paths = main.getSoundManager().getSoundPaths(guideses[i]);
+				if(paths.length > 0) {
+					main.getAudioProcessor().setAdditionalKeySound(i, true, paths[0].toString());
+					main.getAudioProcessor().setAdditionalKeySound(i, false, paths[0].toString());
 				}
 			} else {
 				main.getAudioProcessor().setAdditionalKeySound(i, true, null);
@@ -515,9 +517,9 @@ public class BMSPlayer extends MainState {
 
 		final BMSPlayerInputProcessor input = main.getInputProcessor();
 		if(autoplay.mode == BMSPlayerMode.Mode.PLAY || autoplay.mode == BMSPlayerMode.Mode.PRACTICE) {
-			//input.setPlayConfig(config.getPlayConfig(model.getMode()));
+			input.setPlayConfig(config.getPlayConfig(model.getMode()));
 		} else if (autoplay.mode == BMSPlayerMode.Mode.AUTOPLAY || autoplay.mode == BMSPlayerMode.Mode.REPLAY) {
-			//input.setEnable(false);
+			input.setEnable(false);
 		}
 		lanerender = new LaneRenderer(this, model);
 		for (CourseData.CourseDataConstraint i : resource.getConstraint()) {
@@ -545,7 +547,9 @@ public class BMSPlayer extends MainState {
 			practice.create(model, main.getConfig());
 			state = STATE_PRACTICE;
 		} else {
-			//main.getArenaManager().resetScores();
+			if (main.getArenaManager() != null) {
+				main.getArenaManager().resetScores();
+			}
 			
 			int pacemakerType = config.getPlayConfig(model.getMode()).getPlayconfig().getPacemakerType();
 			int targetExScore = 0;
@@ -702,7 +706,7 @@ public class BMSPlayer extends MainState {
 			// practice終了
 			case STATE_PRACTICE_FINISHED -> {
 				if (timer.getNowTime(TIMER_FADEOUT) > skin.getFadeout()) {
-					////input.setEnable(true);
+					input.setEnable(true);
 					input.setStartTime(0);
 					main.changeState(bms.player.beatoraja.MainController.STATE_SELECTMUSIC);
 				}
@@ -716,7 +720,7 @@ public class BMSPlayer extends MainState {
 					timer.setMicroTimer(TIMER_RHYTHM, micronow - starttimeoffset * 1000);
 
 					input.setStartTime(micronow + timer.getStartMicroTime() - starttimeoffset * 1000);
-					////input.setKeyLogMarginTime(resource.getMarginTime());
+					input.setKeyLogMarginTime(resource.getMarginTime());
 					keyinput.startJudge(model, replay != null ? replay.keylog : null, resource.getMarginTime());
 					keysound.startBGPlay(model, starttimeoffset * 1000);
 					Logger.getGlobal().info("STATE_PLAYに移行");
@@ -831,7 +835,7 @@ public class BMSPlayer extends MainState {
 					resource.setGauge(gaugelog);
 					resource.setGrooveGauge(gauge);
 					resource.setAssist(assist);
-					////input.setEnable(true);
+					input.setEnable(true);
 					input.setStartTime(0);
 					if (autoplay.mode == BMSPlayerMode.Mode.PRACTICE) {
 						state = STATE_PRACTICE;
@@ -862,7 +866,7 @@ public class BMSPlayer extends MainState {
 					resource.setGauge(gaugelog);
 					resource.setGrooveGauge(gauge);
 					resource.setAssist(assist);
-					////input.setEnable(true);
+					input.setEnable(true);
 					input.setStartTime(0);
 					if (autoplay.mode == BMSPlayerMode.Mode.PRACTICE) {
 						state = STATE_PRACTICE;
@@ -1032,7 +1036,7 @@ public class BMSPlayer extends MainState {
 //		System.out.println(avgduration + " / " + count + " = " + score.getAvgjudge());
 
 		score.setDeviceType(main.getInputProcessor().getLastKeyChangedDevice() != null ? main.getInputProcessor().getLastKeyChangedDevice().type : bms.player.beatoraja.input.BMSPlayerInputDevice.Type.KEYBOARD);
-		//////score.setSkin(getSkin().header.getName());
+		score.setSkin(getSkin().header.getName());
 		return score;
 	}
 
@@ -1114,13 +1118,15 @@ public class BMSPlayer extends MainState {
 		}
 		// Reset state pointers for Notes and BGAs
 		resetNoteStates(newTime);
-		//bga.resetVideoAndImages(newTime);
+		if (bga != null) {
+			bga.seekTo(newTime);
+		}
 	}
 
 	protected void resetNoteStates(long newTime) {
-		// Conceptually implemented: 
-		// Iterate through all notes in the model and reset their active/hit status 
-		// if their start time is greater than newTime.
+		if (judge != null) {
+			judge.rewind(newTime * 1000);
+		}
 	}
 
 	public void update(int judge, long time) {
@@ -1143,10 +1149,10 @@ public class BMSPlayer extends MainState {
 		timer.switchTimer(TIMER_SCORE_TARGET, this.judge.getScoreData().getExscore() >= getScoreDataProperty().getRivalScore());
 
 		// Arena Score Update
-		if (false) {
-			//main.getArenaManager().updateScore("1P", this.judge.getScoreData().getExscore());
+		if (main.getArenaManager() != null) {
+			main.getArenaManager().updateScore("1P", this.judge.getScoreData().getExscore());
 			if (this.judge.getScoreData2() != null) {
-				//main.getArenaManager().updateScore("2P", this.judge.getScoreData2().getExscore());
+				main.getArenaManager().updateScore("2P", this.judge.getScoreData2().getExscore());
 			}
 		}
 

@@ -202,7 +202,7 @@ public final class ControlInputProcessor {
 			exitpressedtime = now;
 		}
 		// stop playing
-		if (input.isExitPressed()) {
+		if (input.isControlKeyPressed(ControlKeys.ESCAPE)) {
 			player.stopPlay();
 		}
 		// play speed change (autoplay or replay only)

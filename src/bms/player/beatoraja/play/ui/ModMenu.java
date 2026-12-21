@@ -731,7 +731,7 @@ public class ModMenu {
                     String host = hostField.getText();
                     int port = Integer.parseInt(portField.getText());
                     String name = nameField.getText();
-                    //player.main.getArenaManager().connect(host, port, name);
+                    player.main.getArenaManager().connect(host, port, name);
                     arenaStatusLabel.setText("Status: Connecting...");
                 } catch (Exception e) {
                     arenaStatusLabel.setText("Error: " + e.getMessage());
@@ -745,7 +745,7 @@ public class ModMenu {
             public void clicked(InputEvent event, float x, float y) {
                 try {
                     int port = Integer.parseInt(portField.getText());
-                    //player.main.getArenaManager().startServer(port);
+                    player.main.getArenaManager().startServer(port);
                     arenaStatusLabel.setText("Status: Server Started");
                 } catch (Exception e) {
                     arenaStatusLabel.setText("Error: " + e.getMessage());
@@ -757,7 +757,7 @@ public class ModMenu {
         readyButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                //player.main.getArenaManager().sendReady(true);
+                player.main.getArenaManager().sendReady(true);
                 arenaStatusLabel.setText("Status: Ready sent");
             }
         });
@@ -766,8 +766,8 @@ public class ModMenu {
         startGameButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                if (false) {
-                    //player.main.getArenaManager().sendStartGame();
+                if (player.main.getArenaManager() != null && player.main.getArenaManager().isHost()) {
+                    player.main.getArenaManager().sendStartGame();
                     arenaStatusLabel.setText("Status: Starting...");
                 } else {
                     arenaStatusLabel.setText("Error: Only Host can start.");
@@ -1117,10 +1117,10 @@ public class ModMenu {
         };
         for(int i = 0;i < 6;i++) {
             if(b) {
-                //Path[] paths = player.main.getSoundManager().getSoundPaths(guideses[i]);
-                if(false) {
-                    //player.main.getAudioProcessor().setAdditionalKeySound(i, true, paths[0].toString());
-                    //player.main.getAudioProcessor().setAdditionalKeySound(i, false, paths[0].toString());
+                Path[] paths = player.main.getSoundManager().getSoundPaths(guideses[i]);
+                if(paths.length > 0) {
+                    player.main.getAudioProcessor().setAdditionalKeySound(i, true, paths[0].toString());
+                    player.main.getAudioProcessor().setAdditionalKeySound(i, false, paths[0].toString());
                 }
             } else {
                 player.main.getAudioProcessor().setAdditionalKeySound(i, true, null);
@@ -1187,7 +1187,7 @@ public class ModMenu {
     }
 
     private void updateArenaStatus() {
-        bms.player.beatoraja.arena.ArenaManager am = null;
+        bms.player.beatoraja.arena.ArenaManager am = player.main.getArenaManager();
         if (am != null) {
             StringBuilder sb = new StringBuilder("Players: ");
             for (ArenaData p : am.getPlayers()) {

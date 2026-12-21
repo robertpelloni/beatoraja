@@ -230,6 +230,40 @@ public class JudgeManager {
 		this.recentJudgesIndex = 0;
 	}
 
+	/**
+	 * Rewinds judge state to the given time (microseconds) for practice-mode
+	 * scrubbing. Re-seeks every lane so future notes are hittable again,
+	 * clears notes judged after the target time, and drops in-flight
+	 * long-note/hell-charge state. Score/gauge totals are intentionally left
+	 * untouched: {@link ScoreData} only accumulates and cannot be rebuilt
+	 * exactly (early/late split is lost once counted), so a rewind followed
+	 * by replay may double-count those notes until the gauge/score path is
+	 * reworked to derive totals from note states.
+	 *
+	 * @param newTimeMicros target time in microseconds
+	 */
+	public void rewind(long newTimeMicros) {
+		prevmtime = newTimeMicros;
+		if (states == null) {
+			return;
+		}
+		for (LaneState state : states) {
+			if (state == null || state.lanemodel == null) {
+				continue;
+			}
+			state.lanemodel.mark((int) (newTimeMicros / 1000));
+			for (Note note : state.lanemodel.getNotes()) {
+				if (note != null && note.getMicroTime() > newTimeMicros) {
+					note.setState(0);
+					note.setMicroPlayTime(0);
+				}
+			}
+			state.processing = null;
+			state.passing = null;
+			state.mpassingcount = 0;
+		}
+	}
+
 	public void update(final long mtime) {
 		final MainController mc = main.main;
 		final TimerManager timer = main.timer;

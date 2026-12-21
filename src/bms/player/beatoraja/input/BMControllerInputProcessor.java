@@ -20,8 +20,6 @@ public class BMControllerInputProcessor extends BMSPlayerInputDevice implements 
 
 	// TODO アナログ皿対応
 
-	private final BMSPlayerInputProcessor bmsPlayerInputProcessor;
-
 	private Controller controller;
 
 	/**
@@ -47,9 +45,8 @@ public class BMControllerInputProcessor extends BMSPlayerInputDevice implements 
 	
 	public BMControllerInputProcessor(BMSPlayerInputProcessor bmsPlayerInputProcessor, Controller controller,
 	                                  ControllerConfig controllerConfig, Config config) {
-		super(null, Type.BM_CONTROLLER); // TODO proper initialization
+		super(bmsPlayerInputProcessor, Type.BM_CONTROLLER);
 		this.config = config;
-		this.bmsPlayerInputProcessor = bmsPlayerInputProcessor;
 		this.controller = controller;
 		this.setConfig(controllerConfig);
 	}
@@ -58,6 +55,24 @@ public class BMControllerInputProcessor extends BMSPlayerInputDevice implements 
 		this.buttons = controllerConfig.getKeyAssign().clone();
 		this.start = controllerConfig.getStart();
 		this.select = controllerConfig.getSelect();
+	}
+
+	/**
+	 * tick: 皿の最小の動き
+	 * INFINITAS, DAO, YuanCon -> 0.00787
+	 * arcin board -> 0.00784
+	 */
+	private static final float TICK_MAX_SIZE = 0.009f;
+
+	public static int computeAnalogDiff(float oldValue, float newValue) {
+		float analogDiff = newValue - oldValue;
+		if (analogDiff > 1.0f) {
+			analogDiff -= (2 + TICK_MAX_SIZE / 2);
+		} else if (analogDiff < -1.0f) {
+			analogDiff += (2 + TICK_MAX_SIZE / 2);
+		}
+		analogDiff /= TICK_MAX_SIZE;
+		return (int) (analogDiff > 0 ? Math.ceil(analogDiff) : Math.floor(analogDiff));
 	}
 	
 	public Controller getController() {
@@ -140,16 +155,16 @@ public class BMControllerInputProcessor extends BMSPlayerInputDevice implements 
 			final float ax = controller.getAxis(i);
 			if (analogaxis[i] && !config.getJKOC()) {
 				if ((axis[i] == 1.0 && ax == -1.0) || (axis[i] < 1.0 && ax > axis[i])) {
-					// this.bmsPlayerInputProcessor.keyChanged(this, (int) presstime, 8, false);
-					this.bmsPlayerInputProcessor.keyChanged(this, (int) presstime, 7 + 0 * 9, true);
+					// this.bmsPlayerInputProcessor.keyChanged(this, presstime, 8, false);
+					this.bmsPlayerInputProcessor.keyChanged(this, presstime, 7 + 0 * 9, true);
 					this.axistime[i] = presstime;
 				} else if ((axis[i] == -1.0 && ax == 1.0) || (axis[i] > -1.0 && ax > axis[i])) {
-					this.bmsPlayerInputProcessor.keyChanged(this, (int) presstime, 8, true);
-					this.bmsPlayerInputProcessor.keyChanged(this, (int) presstime, 7 + 0 * 9, false);
+					this.bmsPlayerInputProcessor.keyChanged(this, presstime, 8, true);
+					this.bmsPlayerInputProcessor.keyChanged(this, presstime, 7 + 0 * 9, false);
 					this.axistime[i] = presstime;
 				} else if (axistime[i] != -1 && presstime > axistime[i] + 50) {
-					// this.bmsPlayerInputProcessor.keyChanged(this, (int) presstime, 8, false);
-					this.bmsPlayerInputProcessor.keyChanged(this, (int) presstime, 7 + 0 * 9, false);
+					// this.bmsPlayerInputProcessor.keyChanged(this, presstime, 8, false);
+					this.bmsPlayerInputProcessor.keyChanged(this, presstime, 7 + 0 * 9, false);
 					this.axistime[i] = -1;
 				}
 			} else {
@@ -328,8 +343,12 @@ public class BMControllerInputProcessor extends BMSPlayerInputDevice implements 
 	}
 
 
-	// TODO: Stubs
-	public void setEnable(boolean b) {}
-	public String getName() { return ""; }
+	public void setEnable(boolean b) {
+		super.setEnabled(b);
+	}
+
+	public String getName() {
+		return controller != null ? controller.getName() : "";
+	}
 
 }

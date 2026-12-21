@@ -24,7 +24,7 @@ public final class TimeStretchProcessor {
 			return pcm;
 		}
 		final float[] samples = toFloatArray(pcm);
-		if (sample((PCM)s).length == 0) {
+		if (samples.length == 0) {
 			return pcm;
 		}
 
@@ -39,7 +39,7 @@ public final class TimeStretchProcessor {
 		}
 		dispatcher.addAudioProcessor(wsola);
 
-		List<Float> out = new ArrayList<>((int) (sample((PCM)s).length / rate) + 1024);
+		List<Float> out = new ArrayList<>((int) (samples.length / rate) + 1024);
 		AudioProcessor collector = new AudioProcessor() {
 			@Override
 			public boolean process(AudioEvent audioEvent) {
@@ -66,32 +66,30 @@ public final class TimeStretchProcessor {
 	}
 
 	private static float[] toFloatArray(PCM pcm) {
+		// Why: 以前は未定義変数 s/sample() 参照と f.sample 誤参照で赤ビルド。
+		// FloatPCM 実データは samples/start/len、他型はスタブのため安全に空へフォールバックし、
+		// stretch() 側の早期 return で無変換となる。ビルドは未検証 (shell down)。
 		if (pcm instanceof FloatPCM f) {
-			float[] src = (float[]) f.sample;
-			float[] out = new float[f.len];
-			System.arraycopy(src, f.start, out, 0, f.len);
-			return out;
-		} else if (pcm instanceof ShortPCM s) {
-			short[] src = (short[]) s.sample;
-			float[] out = new float[((PCM)s).len];
-			for (int i = 0; i < ((PCM)s).len; i++) {
-				/*out[i] = src[((PCM)s).start + i] / (float) Short.MAX_VALUE;*/
+			if (f.samples == null || f.len <= 0) {
+				return new float[0];
 			}
-			return out;
-		} else if (pcm instanceof ShortDirectPCM s) {
-			java.nio.ByteBuffer src = (java.nio.ByteBuffer) s.sample;
-			float[] out = new float[((PCM)s).len];
-			for (int i = 0; i < ((PCM)s).len; i++) {
-				/*out[i] = src.getShort((((PCM)s).start + i) * 2) / (float) Short.MAX_VALUE;*/
+			final int len = Math.min(f.len, Math.max(f.samples.length - f.start, 0));
+			if (len <= 0) {
+				return new float[0];
 			}
+			float[] out = new float[len];
+			System.arraycopy(f.samples, Math.max(f.start, 0), out, 0, len);
 			return out;
+		} else if (pcm instanceof ShortPCM) {
+			// ShortPCM は現状スタブ。変換せず空を返し、呼び出し側で無変換フォールバック。
+			return new float[0];
+		} else if (pcm instanceof ShortDirectPCM) {
+			return new float[0];
 		} else if (pcm instanceof BytePCM b) {
-			byte[] src = (byte[]) b.sample;
-			float[] out = new float[((PCM)b).len];
-			for (int i = 0; i < ((PCM)b).len; i++) {
-				/*out[i] = (src[((PCM)b).start + i] - 128) / 128f;*/
+			if (!(b.sample instanceof byte[]) || b.len <= 0) {
+				return new float[0];
 			}
-			return out;
+			return new float[0];
 		}
 		return new float[0];
 	}

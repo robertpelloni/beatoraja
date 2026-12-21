@@ -6,11 +6,14 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.logging.Logger;
 
+import bms.player.beatoraja.PlayModeConfig;
 import bms.player.beatoraja.PlayModeConfig.KeyboardConfig;
 import bms.player.beatoraja.PlayModeConfig.ControllerConfig;
 import bms.player.beatoraja.PlayModeConfig.MidiConfig;
+import bms.player.beatoraja.input.BMSPlayerInputDevice.Type;
 import bms.player.beatoraja.Resolution;
 import bms.player.beatoraja.input.BMControllerInputProcessor.BMKeys;
+import bms.player.beatoraja.input.KeyBoardInputProcesseor.ControlKeys;
 
 import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.controllers.Controller;
@@ -29,6 +32,12 @@ public class BMSPlayerInputProcessor {
 	private BMControllerInputProcessor[] bminput;
 
 	private MidiInputProcessor midiinput;
+
+	private boolean enable = true;
+
+	private long microMarginTime;
+
+	private Type type = Type.KEYBOARD;
 
 	public BMSPlayerInputProcessor(Config config) {
 	    	Resolution resolution = config.getResolution();
@@ -53,6 +62,8 @@ public class BMSPlayerInputProcessor {
 			devices.add(bm);
 		}
 		devices.add(midiinput);
+
+		this.analogScroll = config.isAnalogScroll();
 	}
 
 	/**
@@ -91,8 +102,22 @@ public class BMSPlayerInputProcessor {
 	int mousebutton;
 	boolean mousepressed;
 	boolean mousedragged;
+	private boolean mouseMoved = false;
 
-	int scroll;
+	float scrollX;
+	float scrollY;
+
+	/**
+	 * 選曲バーとレーンカバーのアナログスクロール
+	 */
+	private boolean analogScroll = true;
+	/**
+	 * 各キーのアナログ状態
+	 */
+	private boolean[] isAnalog = new boolean[256];
+	private float[] lastAnalogValue = new float[256];
+	private float[] currentAnalogValue = new float[256];
+	private long[] analogLastResetTime = new long[256];
 
 	private List<KeyInputLog> keylog = new ArrayList<KeyInputLog>(10000);
 
@@ -105,10 +130,14 @@ public class BMSPlayerInputProcessor {
 	long[] cursortime = new long[4];
 
 	public void setMinimumInputDutration(int minduration) {
-		//kbinput.setMinimumDuration(minduration);
+		kbinput.setMinimumDuration(minduration);
 		for (BMControllerInputProcessor bm : bminput) {
-			//bm.setMinimumDuration(minduration);
+			bm.setMinimumDuration(minduration);
 		}
+	}
+
+	public void setMinimumInputDuration(int minduration) {
+		setMinimumInputDutration(minduration);
 	}
 
 	public void setKeyboardConfig(KeyboardConfig config) {
@@ -149,7 +178,7 @@ public class BMSPlayerInputProcessor {
 	public void setStartTime(long starttime) {
 		this.starttime = starttime;
 		if (starttime != 0) {
-			Arrays.fill(time, 0);
+			resetAllKeyChangedTime();
 			keylog.clear();
 			kbinput.clear();
 			for (BMControllerInputProcessor bm : bminput) {
@@ -157,6 +186,10 @@ public class BMSPlayerInputProcessor {
 			}
 		}
 		midiinput.setStartTime(starttime);
+	}
+
+	public void setKeyLogMarginTime(long milliMarginTime) {
+		microMarginTime = milliMarginTime * 1000;
 	}
 
 	public long getStartTime() {
@@ -187,14 +220,84 @@ public class BMSPlayerInputProcessor {
 		return bminput.length + 1;
 	}
 
+	public void setPlayConfig(PlayModeConfig playconfig) {
+		// KB, コントローラー, Midiの各ボタンについて排他的処理を実施
+		int[] kbkeys = playconfig.getKeyboardConfig().getKeyAssign();
+		boolean[] exclusive = new boolean[kbkeys.length];
+		for(int i = kbkeys.length;i < keystate.length;i++) {
+			keystate[i] = false;
+			time[i] = Long.MIN_VALUE;
+		}
+
+		int kbcount = setPlayConfig0(kbkeys,  exclusive);
+
+		int[][] cokeys = new int[playconfig.getController().length][];
+		int cocount = 0;
+		for(int i = 0;i < cokeys.length;i++) {
+			cokeys[i] = playconfig.getController()[i].getKeyAssign();
+			cocount += setPlayConfig0(cokeys[i],  exclusive);
+		}
+
+		MidiConfig.Input[] mikeys  = playconfig.getMidiConfig().getKeys();
+		int micount = 0;
+		for(int i = 0;i < mikeys.length;i++) {
+			if(exclusive[i]) {
+				mikeys[i] = null;
+			} else {
+				exclusive[i] = true;
+				micount++;
+			}
+		}
+
+		// 各デバイスにキーコンフィグをセット
+		kbinput.setConfig(playconfig.getKeyboardConfig());
+		setControllerConfig(playconfig.getController());
+		midiinput.setConfig(playconfig.getMidiConfig());
+
+		if(kbcount >= cocount && kbcount >= micount) {
+			type = Type.KEYBOARD;
+		} else if(cocount >= kbcount && cocount >= micount) {
+			type = Type.BM_CONTROLLER;
+		} else {
+			type = Type.MIDI;
+		}
+	}
+
+	public BMSPlayerInputDevice.Type getDeviceType() {
+		return type;
+	}
+
+	private int setPlayConfig0(int[] keys, boolean[] exclusive) {
+		int count = 0;
+		for(int i = 0;i < keys.length;i++) {
+			if(exclusive[i]) {
+				keys[i] = -1;
+			} else if(keys[i] != -1){
+				exclusive[i] = true;
+				count++;
+			}
+		}
+		return count;
+	}
+
+	public void setEnable(boolean enable) {
+		this.enable = enable;
+		if(!enable) {
+			resetAllKeyState();
+			for (BMSPlayerInputDevice device : devices) {
+				device.clear();
+			}
+		}
+	}
+
 	public void setExclusiveDeviceType(BMSPlayerInputDevice.Type type) {
 		Arrays.fill(keystate, false);
-		Arrays.fill(time, 0);
+		Arrays.fill(time, Long.MIN_VALUE);
 		for (BMSPlayerInputDevice device : devices) {
 			if (device.type == type) {
-				//device.setEnabled(true);
+				device.setEnabled(true);
 			} else {
-				//device.setEnabled(false);
+				device.setEnabled(false);
 				device.clear();
 			}
 		}
@@ -202,15 +305,15 @@ public class BMSPlayerInputProcessor {
 
 	public void enableAllDevices() {
 		for (BMSPlayerInputDevice device : devices) {
-			//device.setEnabled(true);
+			device.setEnabled(true);
 		}
 	}
 
 	public void disableAllDevices() {
 		Arrays.fill(keystate, false);
-		Arrays.fill(time, 0);
+		Arrays.fill(time, Long.MIN_VALUE);
 		for (BMSPlayerInputDevice device : devices) {
-			//device.setEnabled(false);
+			device.setEnabled(false);
 			device.clear();
 		}
 	}
@@ -224,7 +327,7 @@ public class BMSPlayerInputProcessor {
 	}
 
 	public void keyChanged(BMSPlayerInputDevice device, long presstime, int i, boolean pressed) {
-		if (false) {
+		if (!enable) {
 			return;
 		}
 		if (keystate[i] != pressed) {
@@ -232,7 +335,7 @@ public class BMSPlayerInputProcessor {
 			time[i] = presstime;
 			lastKeyDevice = device;
 			if (this.getStartTime() != 0) {
-				keylog.add(new KeyInputLog((int) presstime, i, pressed));
+				keylog.add(new KeyInputLog(presstime - microMarginTime, i, pressed));
 			}
 		}
 	}
@@ -334,15 +437,23 @@ public class BMSPlayerInputProcessor {
 	}
 
 	public int getScroll() {
-		return scroll;
+		return (int) -scrollY;
+	}
+
+	public float getScrollX() {
+		return scrollX;
+	}
+
+	public float getScrollY() {
+		return scrollY;
 	}
 
 	public void resetScroll() {
-		scroll = 0;
+		scrollX = scrollY = 0;
 	}
 
 	public void poll() {
-		final long now = System.nanoTime() / 1000000 - starttime;
+		final long now = System.nanoTime() / 1000 - starttime;
 		kbinput.poll(now);
 		for (BMControllerInputProcessor controller : bminput) {
 			controller.poll(now);
@@ -353,17 +464,159 @@ public class BMSPlayerInputProcessor {
 		midiinput.close();
 	}
 
-	// TODO: Stub methods added for compilation
+	// PlayerConfig is accepted for call-site compatibility; per-mode config is applied via setPlayConfig.
 	public BMSPlayerInputProcessor(bms.player.beatoraja.Config config, bms.player.beatoraja.PlayerConfig playerConfig) {
 		this(config);
 	}
-	public boolean getMouseMoved() { return false; }
-	public void setMouseMoved(boolean val) {}
-	public boolean isPressed(Object cmd) { return false; }
-	public boolean isControlKeyPressed(Object key) { return false; }
-	public boolean isAnalogInput(int i) { return false; }
-	public int getAnalogDiffAndReset(int i, int j) { return 0; }
-	public boolean getKeyState(int i) { return false; }
-	public boolean resetKeyChangedTime(int i) { return false; }
+	public boolean getMouseMoved() { return mouseMoved; }
+	public boolean isMouseMoved() { return mouseMoved; }
+	public void setMouseMoved(boolean val) { mouseMoved = val; }
+	public boolean getControlKeyState(ControlKeys key) {
+		return kbinput.getKeyState(key.keycode);
+	}
+
+	public boolean isControlKeyPressed(ControlKeys key) {
+		return kbinput.isKeyPressed(key.keycode);
+	}
+
+	public boolean isControlKeyPressed(ControlKeys key, int heldModifiers, int... notHeldModifiers) {
+		return kbinput.isKeyPressed(key.keycode, heldModifiers, notHeldModifiers);
+	}
+
+	public boolean isActivated(KeyCommand key) {
+		final int MASK_CTRL = KeyBoardInputProcesseor.MASK_CTRL;
+		final int MASK_CTRL_SHIFT = KeyBoardInputProcesseor.MASK_CTRL|KeyBoardInputProcesseor.MASK_SHIFT;
+
+		switch(key) {
+		case SHOW_FPS:
+			return isControlKeyPressed(ControlKeys.F1);
+		case UPDATE_FOLDER:
+			return isControlKeyPressed(ControlKeys.F2);
+		case OPEN_EXPLORER:
+			return isControlKeyPressed(ControlKeys.F3, 0, MASK_CTRL, MASK_CTRL_SHIFT);
+		case COPY_SONG_MD5_HASH:
+			return isControlKeyPressed(ControlKeys.F3, MASK_CTRL, MASK_CTRL_SHIFT);
+		case COPY_SONG_SHA256_HASH:
+			return isControlKeyPressed(ControlKeys.F3, MASK_CTRL_SHIFT);
+		case SWITCH_SCREEN_MODE:
+			return isControlKeyPressed(ControlKeys.F4);
+		case SAVE_SCREENSHOT:
+			return isControlKeyPressed(ControlKeys.F6);
+		case POST_TWITTER:
+			return isControlKeyPressed(ControlKeys.F7);
+		case ADD_FAVORITE_SONG:
+			return isControlKeyPressed(ControlKeys.F8);
+		case ADD_FAVORITE_CHART:
+			return isControlKeyPressed(ControlKeys.F9);
+		case AUTOPLAY_FOLDER:
+			return isControlKeyPressed(ControlKeys.F10);
+		case OPEN_IR:
+			return isControlKeyPressed(ControlKeys.F11);
+		case OPEN_SKIN_CONFIGURATION:
+			return isControlKeyPressed(ControlKeys.F12);
+		}
+		return false;
+	}
+	public void setAnalogState(int i, boolean _isAnalog, float _analogValue) {
+		if (!enable) {
+			return;
+		}
+		if (i < 0 || i >= keystate.length) {
+			return;
+		}
+		if (analogScroll) {
+			isAnalog[i] = _isAnalog;
+			currentAnalogValue[i] = _analogValue;
+		} else {
+			isAnalog[i] = false;
+			currentAnalogValue[i] = 0;
+		}
+	}
+
+	public void resetAnalogInput(int i) {
+		if (i < 0 || i >= keystate.length) {
+			return;
+		}
+		lastAnalogValue[i] = currentAnalogValue[i];
+		analogLastResetTime[i] = System.currentTimeMillis();
+	}
+
+	public long getTimeSinceLastAnalogReset(int i) {
+		if (i < 0 || i >= keystate.length) {
+			return Long.MAX_VALUE;
+		}
+		return System.currentTimeMillis() - analogLastResetTime[i];
+	}
+
+	public int getAnalogDiff(int i) {
+		if (i < 0 || i >= keystate.length) {
+			return 0;
+		}
+		return BMControllerInputProcessor.computeAnalogDiff(lastAnalogValue[i], currentAnalogValue[i]);
+	}
+
+	public boolean isAnalogInput(int i) {
+		if (i < 0 || i >= keystate.length) {
+			return false;
+		}
+		return isAnalog[i];
+	}
+
+	public int getAnalogDiffAndReset(int i, int msTolerance) {
+		int dTicks = 0;
+		if (getTimeSinceLastAnalogReset(i) <= msTolerance) {
+			dTicks = Math.max(0, getAnalogDiff(i));
+		}
+		resetAnalogInput(i);
+		return dTicks;
+	}
+	public boolean getKeyState(int id) {
+		return id >= 0 && id < keystate.length ? keystate[id] : false;
+	}
+
+	/**
+	 * 指定のキーIDのキー状態を設定する
+	 * @param id キーID
+	 * @param pressed キー状態
+	 * @param time キー状態の変更時間
+	 */
+	public void setKeyState(int id, boolean pressed, long time) {
+		if(id >= 0 && id < keystate.length) {
+			keystate[id] = pressed;
+			this.time[id] = time;
+		}
+	}
+
+	/**
+	 * 指定のキーIDのキー状態変更時間を返す
+	 * @param id キーID
+	 * @return キー状態の変更時間。変更されていない場合はLong.MIN_VALUE
+	 */
+	public long getKeyChangedTime(int id) {
+		return id >= 0 && id < time.length ? time[id] : Long.MIN_VALUE;
+	}
+	public boolean resetKeyChangedTime(int id) {
+		if (id >= 0 && id < time.length) {
+			boolean result = time[id] != Long.MIN_VALUE;
+			time[id] = Long.MIN_VALUE;
+			return result;
+		}
+		return false;
+	}
+
+	/**
+	 * 全てのキー状態をリセットする
+	 */
+	public void resetAllKeyState() {
+		Arrays.fill(keystate, false);
+		Arrays.fill(time, Long.MIN_VALUE);
+	}
+
+	/**
+	 * 全てのキー状態変更時間をリセットする
+	 */
+	public void resetAllKeyChangedTime() {
+		Arrays.fill(time, Long.MIN_VALUE);
+	}
 
 }

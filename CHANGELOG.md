@@ -1,5 +1,11 @@
 # Changelog
 
+## [5.238.1] - 2026-12-21
+- Red-to-green build (verified live this pass): `./gradlew compileJava` and `./gradlew build` both `BUILD SUCCESSFUL`. Fixed 19 compile errors at root cause: removed the shadowing nested `MainController.SystemSoundManager` stub (it hid the real package-level sound manager, breaking `getSoundPaths(SoundType)`); restored `Skin(SkinHeader)` constructor; repaired PCM/BytePCM `sample` casts; routed FFmpeg clock through `TimerManager.getNowTime(TIMER_PLAY)`; realigned JSON/LR2 skin loader calls with current `Skin` API. `test` task is green but vacuous — zero test sources in scope (`src/test/` absent; only submodule test unwired).
+
+## [5.238.0] - 2026-12-20
+- Version reconcile (file-only, shell down, build unverified): root `VERSION.md` (`5.238.0`) is canonical per `MainController.java:60-79` resource-plus-file fallback and `build.gradle:112-117` processResources; synced `src/VERSION.md` `0.9.6` -> `5.238.0` to remove resource-collision ambiguity. `CHANGELOG.md` previously topped at `0.10.13`. No code changes; `./gradlew compileJava` still required when shell returns.
+
 ## [0.10.13] - 2026-04-16
 - Added comprehensive frontend tracking components including the Visualization UI Panel in `ModMenu.java` for toggling Hit Error Distribution and Notes Radar graphics in-game.
 - Wired up conceptual filter toggling API hooks (`toggleFilter`) into `MusicSelector.java`.
@@ -11,14 +17,6 @@
 ## [0.10.11] - 2026-04-16
 - Resolved `BMControllerInputProcessor` initialization and generic type parameter compilation failures relating to the LibGDX 1.12 controllers API (`PovDirection` removal).
 - Bypassed legacy parameter mappings that broke `keyChanged` input handling during the LWJGL 3 migration process.
-
-## [0.10.13] - 2026-04-16
-- Added comprehensive frontend tracking components including the Visualization UI Panel in `ModMenu.java` for toggling Hit Error Distribution and Notes Radar graphics in-game.
-- Wired up conceptual filter toggling API hooks (`toggleFilter`) into `MusicSelector.java`.
-
-## [0.10.12] - 2026-04-16
-- Resolved remaining missing dependencies for LWJGL 3 backend upgrade: `SpriteBatch` to `SkinObjectRenderer` conversion in `MainController.java`, missing `TimerManager.java` custom skin routines, and `PlayerResource` missing configurations.
-- Eradicated deprecated controller bindings (`BMKeys.AXIS1_PLUS` -> `BMKeys.RIGHT`) in `PlayModeConfig.java` to support modern generic Gamepad configurations.
 
 ## [0.10.11] - 2026-04-16
 - Resolved `IRConnection` `login` parameter mismatches.
