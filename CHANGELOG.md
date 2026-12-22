@@ -1,5 +1,8 @@
 # Changelog
 
+## [5.238.9] - 2026-12-22
+- Controller key-assign bounds guard (verified live): `BMControllerInputProcessor.poll` skips out-of-range `buttons`/`start`/`select` indices instead of throwing AIOOBE on the fixed 20-slot tables, and `setConfig` warns once per offending value so a bad config is visible instead of crashing the input thread. Valid configs (0-19) behave exactly as before. `./gradlew test` `BUILD SUCCESSFUL` in 1m36s, 18/18 passing, 0 failures.
+
 ## [5.238.8] - 2026-12-22
 - IR rival-import slot fix (verified live): `RivalDataAccessor.update` resolves the first slot with a non-empty IR name instead of hardcoding `getIrconfig()[0]` (6 uses → shared `cfg`), warns on unused extra slots, and skips cleanly with a warning when no valid slot exists. Zero `getIrconfig()[0]` uses remain in `src/`. `./gradlew test` `BUILD SUCCESSFUL` in 1m9s, 18/18 passing, 0 failures.
 

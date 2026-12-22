@@ -55,6 +55,19 @@ public class BMControllerInputProcessor extends BMSPlayerInputDevice implements 
 		this.buttons = controllerConfig.getKeyAssign().clone();
 		this.start = controllerConfig.getStart();
 		this.select = controllerConfig.getSelect();
+		// キーアサインは buttonstate (20スロット) のインデックスとして使う。
+		// 範囲外の値は poll() で無視されるため、ここで一度だけ警告する。
+		for (int b : this.buttons) {
+			if (b < 0 || b >= buttonstate.length) {
+				Logger.getGlobal().warning("コントローラーキーアサインが範囲外のため無視されます : " + b);
+			}
+		}
+		if (this.start < 0 || this.start >= buttonstate.length) {
+			Logger.getGlobal().warning("コントローラースタートキーが範囲外のため無視されます : " + this.start);
+		}
+		if (this.select < 0 || this.select >= buttonstate.length) {
+			Logger.getGlobal().warning("コントローラーセレクトキーが範囲外のため無視されます : " + this.select);
+		}
 	}
 
 	/**
@@ -213,17 +226,21 @@ public class BMControllerInputProcessor extends BMSPlayerInputDevice implements 
 		}
 
 		for (int i = 0; i < buttons.length; i++) {
-			if (buttonchanged[buttons[i]]) {
-				this.bmsPlayerInputProcessor.keyChanged(this, presstime, i + 0 * 9, buttonstate[buttons[i]]);
-				buttonchanged[buttons[i]] = false;
+			final int b = buttons[i];
+			if (b < 0 || b >= buttonstate.length) {
+				continue;
+			}
+			if (buttonchanged[b]) {
+				this.bmsPlayerInputProcessor.keyChanged(this, presstime, i + 0 * 9, buttonstate[b]);
+				buttonchanged[b] = false;
 			}
 		}
 
-		if (buttonchanged[start]) {
+		if (start >= 0 && start < buttonchanged.length && buttonchanged[start]) {
 			this.bmsPlayerInputProcessor.startChanged(buttonstate[start]);
 			buttonchanged[start] = false;
 		}
-		if (buttonchanged[select]) {
+		if (select >= 0 && select < buttonchanged.length && buttonchanged[select]) {
 			this.bmsPlayerInputProcessor.setSelectPressed(buttonstate[select]);
 			buttonchanged[select] = false;
 		}

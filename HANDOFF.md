@@ -990,3 +990,9 @@
 - Next Tier 1 remainder closed: `RivalDataAccessor.update` resolves first non-empty IR slot into shared `cfg` (6 hardcoded `[0]` uses → 0 in `src/`, verified by search), warns on unused extra slots, skips cleanly when none valid. `./gradlew test` `BUILD SUCCESSFUL` in 1m9s, exit 0 (verified live 2026-12-22, escalated shell): 18/18, 0 failures (XML 03:52:29-30Z).
 - Version bump 5.238.7 → 5.238.8 per ladder: both VERSION files synced; CHANGELOG [5.238.8]; ROADMAP source + IR remainder; TODO IR line; DEPLOY bullet; DASHBOARD 5.238.8.
 - Edge: fresh `:9222` re-fetch attempted post-commit, approval-blocked headless; standing on fifteenth-pass 200 OK. Muse.ai: tab present, no beatoraja project thread, no prompt (blocked: no unanimous multi-model pass for external sends). Secrets: none.
+
+## Protocol #274 (5.238.9 Green; Controller Bounds Guard Verified Live; 18/18; Commit+Push)
+- Next Tier 1 remainder (part) closed: `BMControllerInputProcessor.setConfig` warns once per out-of-range key-assign/start/select value; `poll()` skips them instead of AIOOBE-ing the fixed 20-slot tables (`:54-72`, `:228-246`). Valid range 0-19 verified against `BMKeys:307-328`; defaults all in-range so behavior is identical for good configs. `./gradlew test` `BUILD SUCCESSFUL` in 1m36s, exit 0 (verified live 2026-12-22, escalated shell): 18/18, 0 failures (XML 04:03:05Z).
+- Version bump 5.238.8 → 5.238.9 per ladder: both VERSION files synced; CHANGELOG [5.238.9]; ROADMAP source + LWJGL3 item; TODO carryover line (part-DONE); DEPLOY bullet; DASHBOARD 5.238.9.
+- Still open: BGA shader compile-status surfacing + fixed axis-4 + no-op hot-plug (needs live GPU/hardware); ghost refresh notification; live IR endpoint (needs credentials).
+- Edge: fresh `:9222` re-fetch to be attempted post-commit; standing on fifteenth-pass 200 OK. Muse.ai: tab present, no beatoraja project thread, no prompt (blocked: no unanimous multi-model pass). Secrets: none.

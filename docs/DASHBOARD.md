@@ -3,13 +3,13 @@
 ## Project Status
 | Property | Value |
 |----------|-------|
-| **Version** | 5.238.8 (per root `VERSION.md`, canonical; `src/VERSION.md` synced 2026-12-22; `CHANGELOG.md` entry added for 5.238.8) |
+| **Version** | 5.238.9 (per root `VERSION.md`, canonical; `src/VERSION.md` synced 2026-12-22; `CHANGELOG.md` entry added for 5.238.9) |
 | **Date** | 2026-12-16 |
 | **Build System** | Gradle 8.5 |
 | **Java Version** | Java 21 |
 | **Backend** | LWJGL 3 / LibGDX 1.12.1 |
 | **Build Status** | ✅ Green — `./gradlew compileJava` and `./gradlew build` both `BUILD SUCCESSFUL` (verified live 2026-12-21) |
-| **Test Status** | ✅ 18 tests passing (`AudioPCMTest` 11/11, `AudioNullWavGuardTest` 3/3, `SkinOffsetTest` 4/4; verified live 2026-12-22, 5.238.8). Submodule `ScoreDataTest.java` still unwired |
+| **Test Status** | ✅ 18 tests passing (`AudioPCMTest` 11/11, `AudioNullWavGuardTest` 3/3, `SkinOffsetTest` 4/4; verified live 2026-12-22, 5.238.9). Submodule `ScoreDataTest.java` still unwired |
 
 ## Repository Information
 | Property | Value |
