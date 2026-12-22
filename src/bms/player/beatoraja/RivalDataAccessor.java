@@ -60,13 +60,34 @@ public final class RivalDataAccessor {
 
 	public void update(MainController main) {
 		if(main.getIRConnection() != null) {
-			if(main.getPlayerConfig().getIrconfig()[0].isImportscore()) {
-				main.getPlayerConfig().getIrconfig()[0].setImportscore(false);
+			// Single-IR shape: use the first slot with a non-empty IR name
+			// instead of blindly assuming slot [0], and say so when extra
+			// configured slots are left unused.
+			IRConfig cfg = null;
+			var irconfigs = main.getPlayerConfig().getIrconfig();
+			for (var c : irconfigs) {
+				if (c != null && c.getIrname() != null && !c.getIrname().isEmpty()) {
+					cfg = c;
+					break;
+				}
+			}
+			if (cfg == null) {
+				Logger.getGlobal().warning("IRライバル更新をスキップ: 有効なIR設定スロットがありません");
+				return;
+			}
+			for (int i = 0; i < irconfigs.length; i++) {
+				var c = irconfigs[i];
+				if (c != null && c != cfg && c.getIrname() != null && !c.getIrname().isEmpty()) {
+					Logger.getGlobal().warning("IR設定スロット " + i + " (" + c.getIrname() + ") はライバル更新に未使用: 最初の有効スロットのみ使用します");
+				}
+			}
+			if(cfg.isImportscore()) {
+				cfg.setImportscore(false);
 				try {
 					IRResponse<IRScoreData[]> scores = main.getIRConnection().getPlayData(null, null);
 					if(scores.isSucceeded()) {
 						ScoreDataImporter scoreimport = new ScoreDataImporter(new ScoreDatabaseAccessor(main.getConfig().getPlayerpath() + File.separatorChar + main.getConfig().getPlayername() + File.separatorChar + "score.db"));
-						scoreimport.importScores(convert(scores.getData()), main.getPlayerConfig().getIrconfig()[0].getIrname());
+						scoreimport.importScores(convert(scores.getData()), cfg.getIrname());
 
 						Logger.getGlobal().info("IRからのスコアインポート完了");
 					} else {
@@ -91,13 +112,13 @@ public final class RivalDataAccessor {
 					Array<PlayerInformation> rivals = new Array<PlayerInformation>();
 					Array<ScoreDataCache> rivalcaches = new Array<ScoreDataCache>();
 					
-					if(main.getPlayerConfig().getIrconfig()[0].isImportrival()) {
+					if(cfg.isImportrival()) {
 						for(IRPlayerData irplayer : response.getData()) {
 							final PlayerInformation rival = new PlayerInformation();
 							rival.setId(irplayer.id);
 							rival.setName(irplayer.name);
 							rival.setRank(irplayer.rank);
-							final ScoreDatabaseAccessor scoredb = new ScoreDatabaseAccessor("rival/" + main.getPlayerConfig().getIrconfig()[0].getIrname() + rival.getId() + ".db");
+							final ScoreDatabaseAccessor scoredb = new ScoreDatabaseAccessor("rival/" + cfg.getIrname() + rival.getId() + ".db");
 							
 							rivals.add(rival);
 							rivalcaches.add(new ScoreDataCache() {
@@ -129,7 +150,7 @@ public final class RivalDataAccessor {
 						for (Path p : paths) {
 							boolean exists = false;
 							for(PlayerInformation info : rivals) {
-								if(p.getFileName().toString().equals(main.getPlayerConfig().getIrconfig()[0].getIrname() + info.getId() + ".db")) {
+								if(p.getFileName().toString().equals(cfg.getIrname() + info.getId() + ".db")) {
 									exists = true;
 									break;
 								}

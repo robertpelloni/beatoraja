@@ -985,3 +985,8 @@
 - Next Tier 1 gap closed: `MainController:215-252` loops all `irconfig` slots (first non-empty name connects; warns skipped/failed/extra), empty-credential skip now warns, login uses connected slot's credentials. `./gradlew test` `BUILD SUCCESSFUL` in 1m45s, exit 0 (verified live 2026-12-22, escalated shell): 18/18, 0 failures (XML 03:42:59Z).
 - Version bump 5.238.6 → 5.238.7 per ladder: both VERSION files synced; CHANGELOG [5.238.7]; ROADMAP source + IR remainder; TODO IR + Edge lines; DEPLOY bullet; DASHBOARD 5.238.7.
 - Edge: fresh `:9222` re-fetch approval-blocked headless this pass; standing on fifteenth-pass 200 OK. Muse.ai: tab present, no beatoraja project thread, no prompt (blocked: no unanimous multi-model pass for external sends). Secrets: none.
+
+## Protocol #273 (5.238.8 Green; IR Rival-Import Slot Fix Verified Live; 18/18; Commit+Push)
+- Next Tier 1 remainder closed: `RivalDataAccessor.update` resolves first non-empty IR slot into shared `cfg` (6 hardcoded `[0]` uses → 0 in `src/`, verified by search), warns on unused extra slots, skips cleanly when none valid. `./gradlew test` `BUILD SUCCESSFUL` in 1m9s, exit 0 (verified live 2026-12-22, escalated shell): 18/18, 0 failures (XML 03:52:29-30Z).
+- Version bump 5.238.7 → 5.238.8 per ladder: both VERSION files synced; CHANGELOG [5.238.8]; ROADMAP source + IR remainder; TODO IR line; DEPLOY bullet; DASHBOARD 5.238.8.
+- Edge: fresh `:9222` re-fetch to be attempted post-commit; standing on fifteenth-pass 200 OK. Muse.ai: tab present, no beatoraja project thread, no prompt (blocked: no unanimous multi-model pass for external sends). Secrets: none.

@@ -12,4 +12,5 @@
 * `./gradlew test` → `BUILD SUCCESSFUL` (verified live 2026-12-21, v5.238.5, 14m28s): 15/15 passing, 0 failures (`AudioPCMTest` 11/11 incl. 3 new PCM.load tests, `SkinOffsetTest` 4/4; XML read-back). Run outlived the exec wait window but completed and reported green.
 * `./gradlew test` → `BUILD SUCCESSFUL` (verified live 2026-12-22, v5.238.6, 6m42s, exit 0): 18/18 passing, 0 failures (`AudioPCMTest` 11/11, `AudioNullWavGuardTest` 3/3 first green run, `SkinOffsetTest` 4/4; XML read-back 03:29:38-41Z). P0 osu-audio guard + P1 IR guard/caller fix live in tree.
 * `./gradlew test` → `BUILD SUCCESSFUL` (verified live 2026-12-22, v5.238.7, 1m45s, exit 0): 18/18 passing, 0 failures (XML read-back 03:42:59Z). IR multi-slot init loop + truthful login warnings live in tree.
+* `./gradlew test` → `BUILD SUCCESSFUL` (verified live 2026-12-22, v5.238.8, 1m9s, exit 0): 18/18 passing, 0 failures (XML read-back 03:52:29-30Z). IR rival-import slot fix live in tree.
 * Do not commit or deploy without green checks per the autonomy ladder. Deploys additionally need unanimous multi-model pass; billing/credential/irreversible steps go to Robert.

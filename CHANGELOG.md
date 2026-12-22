@@ -1,5 +1,8 @@
 # Changelog
 
+## [5.238.8] - 2026-12-22
+- IR rival-import slot fix (verified live): `RivalDataAccessor.update` resolves the first slot with a non-empty IR name instead of hardcoding `getIrconfig()[0]` (6 uses → shared `cfg`), warns on unused extra slots, and skips cleanly with a warning when no valid slot exists. Zero `getIrconfig()[0]` uses remain in `src/`. `./gradlew test` `BUILD SUCCESSFUL` in 1m9s, 18/18 passing, 0 failures.
+
 ## [5.238.7] - 2026-12-22
 - IR multi-slot init, part 2 (verified live): `MainController` init loops all `irconfig` slots, connects the first slot with a non-empty IR name, and `Logger.warning`s each skipped (empty name), failed, and unconnected-extra slot; empty userid/password now warns instead of silently skipping, and login uses the connected slot's credentials. `./gradlew test` `BUILD SUCCESSFUL` in 1m45s, 18/18 passing, 0 failures.
 
