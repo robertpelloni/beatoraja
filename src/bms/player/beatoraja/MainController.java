@@ -212,18 +212,38 @@ public class MainController extends ApplicationAdapter {
 
 		playdata = new PlayDataAccessor(config);
 
+		int connectedIrSlot = -1;
 		if (player.getIrconfig().length > 0) {
-			ir = bms.player.beatoraja.ir.IRConnectionManager.getIRConnection(player.getIrconfig()[0].getIrname());
+			var irconfigs = player.getIrconfig();
+			for (int i = 0; i < irconfigs.length; i++) {
+				var cfg = irconfigs[i];
+				String irname = cfg != null ? cfg.getIrname() : null;
+				if (irname == null || irname.isEmpty()) {
+					Logger.getGlobal().warning("IR設定スロット " + i + " をスキップ: IR名が空です");
+					continue;
+				}
+				if (ir == null) {
+					ir = bms.player.beatoraja.ir.IRConnectionManager.getIRConnection(irname);
+					if (ir == null) {
+						Logger.getGlobal().warning("IRへの接続失敗 : slot " + i + " (" + irname + ")");
+					} else {
+						connectedIrSlot = i;
+					}
+				} else {
+					Logger.getGlobal().warning("IR設定スロット " + i + " (" + irname + ") は未接続: 単一IR形状のため最初の接続のみ使用します");
+				}
+			}
 		}
 		if(ir != null) {
+			var loginCfg = connectedIrSlot >= 0 ? player.getIrconfig()[connectedIrSlot] : player.getIrconfig()[0];
 			if(config.getUserid().length() == 0 || config.getPassword().length() == 0) {
-				
+				Logger.getGlobal().warning("IRログインをスキップ: userid/password が空です");
 			} else {
-				bms.player.beatoraja.ir.IRAccount account = new bms.player.beatoraja.ir.IRAccount("", player.getIrconfig()[0].getUserid(), player.getIrconfig()[0].getPassword());
+				bms.player.beatoraja.ir.IRAccount account = new bms.player.beatoraja.ir.IRAccount("", loginCfg.getUserid(), loginCfg.getPassword());
 			bms.player.beatoraja.ir.IRResponse response = ir.login(account);
 				if(!response.isSucceeded()) {
 					Logger.getGlobal().warning("IRへのログイン失敗 : " + response.getMessage());
-					
+
 				}
 			}
 		}

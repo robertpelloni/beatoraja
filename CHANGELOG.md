@@ -1,5 +1,8 @@
 # Changelog
 
+## [5.238.7] - 2026-12-22
+- IR multi-slot init, part 2 (verified live): `MainController` init loops all `irconfig` slots, connects the first slot with a non-empty IR name, and `Logger.warning`s each skipped (empty name), failed, and unconnected-extra slot; empty userid/password now warns instead of silently skipping, and login uses the connected slot's credentials. `./gradlew test` `BUILD SUCCESSFUL` in 1m45s, 18/18 passing, 0 failures.
+
 ## [5.238.6] - 2026-12-22
 - P0 osu-audio silence guard (verified live): `OsuDecoder:319-322` fills null hitsound slots 2-5 with conventional `normal-hit*.wav` names; `AbstractAudioDriver:312-314,374-381` skips unresolved entries preserving the `wavcount` landmine slot. New `AudioNullWavGuardTest` 3/3 green. `./gradlew test` `BUILD SUCCESSFUL` in 6m42s, 18/18 passing (AudioPCMTest 11/11, AudioNullWavGuardTest 3/3, SkinOffsetTest 4/4), 0 failures.
 - P1 IR null-guard + caller fix (verified live): `RankingData.load:74-77` FAIL-guards null IR; `InternetRankingTargetProperty.getTarget:378` passes `main.getCurrentState()` instead of null so the guard only trips on genuine absence.
