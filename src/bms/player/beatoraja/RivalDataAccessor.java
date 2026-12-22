@@ -64,7 +64,11 @@ public final class RivalDataAccessor {
 			// instead of blindly assuming slot [0], and say so when extra
 			// configured slots are left unused.
 			IRConfig cfg = null;
-			var irconfigs = main.getPlayerConfig().getIrconfig();
+			var irconfigs = (main.getPlayerConfig() != null) ? main.getPlayerConfig().getIrconfig() : null;
+			if (irconfigs == null) {
+				Logger.getGlobal().warning("IRライバル更新をスキップ: 有効なIR設定スロットがありません");
+				return;
+			}
 			for (var c : irconfigs) {
 				if (c != null && c.getIrname() != null && !c.getIrname().isEmpty()) {
 					cfg = c;

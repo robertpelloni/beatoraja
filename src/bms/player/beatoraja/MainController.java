@@ -213,8 +213,9 @@ public class MainController extends ApplicationAdapter {
 		playdata = new PlayDataAccessor(config);
 
 		int connectedIrSlot = -1;
-		if (player.getIrconfig().length > 0) {
-			var irconfigs = player.getIrconfig();
+		var irconfigsForConnect = (player != null) ? player.getIrconfig() : null;
+		if (irconfigsForConnect != null && irconfigsForConnect.length > 0) {
+			var irconfigs = irconfigsForConnect;
 			for (int i = 0; i < irconfigs.length; i++) {
 				var cfg = irconfigs[i];
 				String irname = cfg != null ? cfg.getIrname() : null;

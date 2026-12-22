@@ -253,9 +253,12 @@ public class StringPropertyFactory {
 		version(1010, (state) -> (state.main.getVersion())),
 		irname(1020, (state) -> {
 			final IRConfig[] irconfig = state.resource.getPlayerConfig().getIrconfig();
-			if (irconfig != null && irconfig.length > 0 && irconfig[0] != null
-					&& irconfig[0].getIrname() != null) {
-				return irconfig[0].getIrname();
+			if (irconfig != null) {
+				for (IRConfig candidate : irconfig) {
+					if (candidate != null && candidate.getIrname() != null && !candidate.getIrname().isEmpty()) {
+						return candidate.getIrname();
+					}
+				}
 			}
 			return "";
 		}),

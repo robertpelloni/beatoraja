@@ -1,5 +1,8 @@
 # Changelog
 
+## [5.238.12] - 2026-12-22
+- IR null-irconfig hardening (verified live): `MainController` connect block null-guards `player`/`getIrconfig()` before `.length`; `RivalDataAccessor.update` null-guards `getPlayerConfig()`/`getIrconfig()` with warning + early return; `StringPropertyFactory irname(1020)` scans for first non-empty IR name instead of `[0]` (keeps `""` fallback). Healthy paths unchanged. `./gradlew test` `BUILD SUCCESSFUL` in 3m, 18/18 passing, 0 failures (XML read-back 20:17:36-42Z: `AudioPCMTest` 11/11, `AudioNullWavGuardTest` 3/3, `SkinOffsetTest` 4/4).
+
 ## [5.238.11] - 2026-12-22
 - File-only hardening queue verified live: `./gradlew test` `BUILD SUCCESSFUL` in 6m38s, 18/18 passing, 0 failures (XML read-back 12:03:10-14Z: `AudioPCMTest` 11/11, `AudioNullWavGuardTest` 3/3, `SkinOffsetTest` 4/4).
 - Thread-visibility hardening (file-only): `TargetProperty.targetScoreVersion` now `volatile`; `RankingData.state` + `lastUpdateTime` now `volatile` (IR loader thread writes, UI/polling threads read). Behavior-preserving; needs green checks before version bump.
