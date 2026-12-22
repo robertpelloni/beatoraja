@@ -4,7 +4,7 @@
 | Property | Value |
 |----------|-------|
 | **Version** | 5.238.11 (per root `VERSION.md`, canonical; `src/VERSION.md` synced 2026-12-22; `CHANGELOG.md` entry added for 5.238.11) |
-| **Date** | 2026-12-16 |
+| **Date** | 2026-12-22 |
 | **Build System** | Gradle 8.5 |
 | **Java Version** | Java 21 |
 | **Backend** | LWJGL 3 / LibGDX 1.12.1 |
