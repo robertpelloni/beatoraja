@@ -121,6 +121,14 @@ public class BGAProcessor {
 				if (progress == 1) {
 					break;
 				}
+				// Empty slots carry no file (osu charts leave most of the fixed 1295-entry table
+				// null; miss-BGAs can be ""). Skip the filesystem probe, but keep id/progress aligned
+				// with table order so movies[]/cache indices still match TimeLine BGA indices.
+				if (name == null || name.isEmpty()) {
+					progress += 1f / model.getBgaList().length;
+					id++;
+					continue;
+				}
 				Path f = null;
 				try {
 					if (Files.exists(dpath.resolve(name))) {

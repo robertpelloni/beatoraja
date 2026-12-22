@@ -375,7 +375,7 @@ class InternetRankingTargetProperty extends TargetProperty {
     		return targetScore;
     	}
 		Thread irprocess = new Thread(() -> {
-		ranking.load(null /* main.getCurrentState() */, main.getPlayerResource().getSongdata());
+		ranking.load(main.getCurrentState(), main.getPlayerResource().getSongdata());
 			while(ranking.getState() == RankingData.NONE  || ranking.getState() == RankingData.ACCESS) {
 				try {
 					Thread.sleep(500);

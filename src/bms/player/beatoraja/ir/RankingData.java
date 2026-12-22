@@ -70,7 +70,11 @@ public class RankingData {
 	public void load(final MainState mainstate, Object song) {
 		if(!(song instanceof SongData || song instanceof CourseData)) {
 			return;
-		}		
+		}
+		if (mainstate == null || mainstate.main == null || mainstate.main.getIRConnection() == null) {
+			state = FAIL;
+			return;
+		}
 		state = ACCESS;
 		Thread irprocess = new Thread(() -> {
 			final bms.player.beatoraja.ir.IRConnection ir = mainstate.main.getIRConnection();

@@ -52,6 +52,8 @@ public class OsuDecoder {
             int keys = 4; // Default to 4K if undefined
             double sliderMultiplier = 1.4; // Default
             List<BGAEvent> bgaEvents = new ArrayList<>();
+            List<SampleEvent> sampleEvents = new ArrayList<>();
+            StoryboardSprite pendingSprite = null;
 
             while ((line = reader.readLine()) != null) {
                 line = line.trim();
@@ -59,6 +61,8 @@ public class OsuDecoder {
 
                 if (line.startsWith("[")) {
                     section = line.substring(1, line.length() - 1);
+                    // Leaving [Events]: emit any pending sprite at its earliest sub-command start.
+                    pendingSprite = flushPendingSprite(pendingSprite, bgaEvents);
                     continue;
                 }
 
@@ -90,63 +94,137 @@ public class OsuDecoder {
                     String[] parts = line.split(",");
                     if (parts.length >= 3) {
                         String type = parts[0];
-                        if (type.equals("Sprite") || type.equals("Animation") || type.equals("4") || type.equals("6")) {
+                        // Storyboard sub-commands (M/F/S/V/R/C/P/L/T/A, MX/MY, _-nested) belong to the
+                        // preceding Sprite/Animation object and carry timings, not file references.
+                        // Skip them: the reference OSUDecoder ignores non-background/video/sample events
+                        // too, and lines like triggers (T,name,...) would otherwise throw on the numeric
+                        // parse below and abort the whole file. See isStoryboardSubCommand.
+                        if (isStoryboardSubCommand(type)) {
+                            // Sub-commands belong to the pending sprite: capture the timing. Orphaned
+                            // lines (no pending sprite) are ignored.
+                            if (pendingSprite != null) {
+                                String cmd = type;
+                                int u = 0;
+                                while (u < cmd.length() && cmd.charAt(u) == '_') u++;
+                                if (u > 0) cmd = cmd.substring(u);
+                                StoryboardEvent ev = parseStoryboardEvent(cmd, parts);
+                                if (ev != null) {
+                                    pendingSprite.events.add(ev);
+                                    if (ev.startTime < pendingSprite.minStart) {
+                                        pendingSprite.minStart = ev.startTime;
+                                    }
+                                }
+                            }
+                            continue;
+                        }
+                        // A new top-level line ends any pending sprite: emit it at its earliest
+                        // sub-command start (or 0 when bare) before handling this line.
+                        pendingSprite = flushPendingSprite(pendingSprite, bgaEvents);
+                        if ((type.equals("Sprite") || type.equals("Animation") || type.equals("4") || type.equals("6")) && parts.length >= 4) {
                             // Storyboard Sprite/Animation (type 4/6) or literal string
                             // Format: Sprite,layer,origin,"filename",x,y
                             // Animation,layer,origin,"filename",x,y,frameCount,frameDelay,looptype
                             String filename = parts[3].replace("\"", "");
-                            // In a real implementation we would map this to a BGA object with movement data.
-                            // For now we map it as a static BGA event at time 0, since Osu! storyboards 
-                            // typically define their own internal timing via sub-events.
+                            // Sprites are visuals: register in the BGA table (not the WAV table) so audio
+                            // slots stay clean. Matches the reference OSUDecoder's bgaList split.
                             int bgaIndex = -1;
-                            for (int i = 1; i <= 1295; i++) {
-                                 if (filename.equals(wavList[i])) {
+                            for (int i = 1; i < bgaList.length; i++) {
+                                 if (filename.equals(bgaList[i])) {
                                      bgaIndex = i;
                                      break;
                                  }
                             }
                             if (bgaIndex == -1) {
-                                 for (int i = 1; i <= 1295; i++) {
-                                     if (wavList[i] == null) {
-                                         wavList[i] = filename;
-                                         /* bgaList[i] = new BGA(i, filename); */
+                                 for (int i = 1; i < bgaList.length; i++) {
+                                     if (bgaList[i] == null) {
+                                         bgaList[i] = filename;
                                          bgaIndex = i;
                                          break;
                                      }
                                  }
                             }
-                            // Add a generic BGAEvent. In full support, we'd build a specific StoryboardEvent class.
+                            // Defer the event: following sub-command lines carry this sprite's timings
+                            // (captured as StoryboardEvents above). The sprite is emitted at its earliest
+                            // sub-command start — or 0 when bare — by flushPendingSprite, once the next
+                            // top-level line, section change, or end of file ends it. (The reference
+                            // OSUDecoder ignores sprites entirely; the static image is our documented stand-in
+                            // until a storyboard renderer exists.)
                             if (bgaIndex != -1) {
-                                bgaEvents.add(new BGAEvent(0, bgaIndex)); 
+                                pendingSprite = new StoryboardSprite();
+                                pendingSprite.bgaIndex = bgaIndex;
                             }
-                        } else {
-                            // Existing background/video logic
-                            String filename = parts[2];
-                            if (filename.startsWith("\"") && filename.endsWith("\"")) {
-                                filename = filename.substring(1, filename.length() - 1);
-                            }
-                            double startTime = Double.parseDouble(parts[1]);
-                            int bgaIndex = -1;
-                            for (int i = 1; i <= 1295; i++) {
-                                 if (filename.equals(wavList[i])) {
-                                     bgaIndex = i;
-                                     break;
-                                 }
-                            }
-                            if (bgaIndex == -1) {
-                                 for (int i = 1; i <= 1295; i++) {
-                                     if (wavList[i] == null) {
-                                         wavList[i] = filename;
-                                         /* bgaList[i] = new BGA(i, filename); */
+                        } else if (type.equals("0") || type.equals("1") || type.equals("Video")) {
+                            // Background ("0") / video ("1"/"Video") — reference OSUDecoder parity: "0" sets
+                            // backbmp/stagefile, videos become timed BGA events. Breaks ("2") and unknown
+                            // types are intentionally ignored below instead of polluting the tables.
+                            try {
+                                String filename = parts[2];
+                                if (filename.startsWith("\"") && filename.endsWith("\"")) {
+                                    filename = filename.substring(1, filename.length() - 1);
+                                }
+                                long startTime = (long) Double.parseDouble(parts[1]);
+                                if (type.equals("0")) {
+                                    model.setBackbmp(filename);
+                                    model.setStagefile(filename);
+                                }
+                                int bgaIndex = -1;
+                                for (int i = 1; i < bgaList.length; i++) {
+                                     if (filename.equals(bgaList[i])) {
                                          bgaIndex = i;
                                          break;
                                      }
-                                 }
+                                }
+                                if (bgaIndex == -1) {
+                                     for (int i = 1; i < bgaList.length; i++) {
+                                         if (bgaList[i] == null) {
+                                             bgaList[i] = filename;
+                                             bgaIndex = i;
+                                             break;
+                                         }
+                                     }
+                                }
+                                if (bgaIndex != -1) {
+                                     bgaEvents.add(new BGAEvent(startTime, bgaIndex));
+                                }
+                            } catch (Exception e) {
+                                // Malformed Events line: skip it and keep parsing (the reference OSUDecoder
+                                // also continues per event instead of aborting the file).
                             }
-                            if (bgaIndex != -1) {
-                                 /* bgaEvents.add */
+                        } else if (type.equals("Sample") || type.equals("5")) {
+                            // Hitsound sample (reference OSUDecoder parity): Sample,startTime,layer,"file",volume.
+                            // Registers the file in the WAV table and schedules a timed background note in
+                            // convert(). Slots 2-5 stay reserved for the hitsound constants; samples take the
+                            // first free slot at 6+. Volume (parts[4]) has no timeline support — ignored.
+                            if (parts.length >= 4) {
+                                try {
+                                    long sampleTime = (long) Double.parseDouble(parts[1]);
+                                    String sampleFile = parts[3].replace("\"", "");
+                                    int wavIndex = -1;
+                                    for (int i = 1; i < wavList.length; i++) {
+                                         if (sampleFile.equals(wavList[i])) {
+                                             wavIndex = i;
+                                             break;
+                                         }
+                                    }
+                                    if (wavIndex == -1) {
+                                         for (int i = 6; i < wavList.length; i++) {
+                                             if (wavList[i] == null) {
+                                                 wavList[i] = sampleFile;
+                                                 wavIndex = i;
+                                                 break;
+                                             }
+                                         }
+                                    }
+                                    if (wavIndex != -1) {
+                                         sampleEvents.add(new SampleEvent(sampleTime, wavIndex));
+                                    }
+                                } catch (Exception e) {
+                                    // Malformed Sample line: skip it and keep parsing.
+                                }
                             }
                         }
+                        // "2" (Break) and unknown types: intentionally ignored, matching the reference
+                        // OSUDecoder's default-continue.
                     }
                 } else if (section.equals("TimingPoints")) {
                     String[] parts = line.split(",");
@@ -224,6 +302,9 @@ public class OsuDecoder {
                 }
             }
 
+            // End of file: emit any trailing pending sprite.
+            pendingSprite = flushPendingSprite(pendingSprite, bgaEvents);
+
             // Set Mode based on Key Count
             if (keys <= 5) model.setMode(Mode.BEAT_5K);
             else if (keys <= 7) model.setMode(Mode.BEAT_7K);
@@ -231,9 +312,18 @@ public class OsuDecoder {
             else if (keys == 9) model.setMode(Mode.POPN_9K);
             else model.setMode(Mode.BEAT_14K);
 
+            // Hitsound slots 2-5 are referenced by every hit/long note via hitSoundToWav
+            // but never filled above (slot 1 = AudioFilename, 6+ = custom samples).
+            // Point them at conventional osu! hitsound files so missing files degrade
+            // per-note instead of aborting the whole audio load with NPE in setModel.
+            if (wavList[WAV_NORMAL] == null) wavList[WAV_NORMAL] = "normal-hitnormal.wav";
+            if (wavList[WAV_WHISTLE] == null) wavList[WAV_WHISTLE] = "normal-hitwhistle.wav";
+            if (wavList[WAV_FINISH] == null) wavList[WAV_FINISH] = "normal-hitfinish.wav";
+            if (wavList[WAV_CLAP] == null) wavList[WAV_CLAP] = "normal-hitclap.wav";
+
             model.setWavList(wavList);
             model.setBgaList(bgaList);
-            convert(model, hitObjects, timingPoints, bgaEvents, sliderMultiplier, keys);
+            convert(model, hitObjects, timingPoints, bgaEvents, sampleEvents, sliderMultiplier, keys);
 
         } catch (Exception e) {
             e.printStackTrace();
@@ -241,7 +331,7 @@ public class OsuDecoder {
         return model;
     }
 
-    private void convert(BMSModel model, List<HitObject> hitObjects, List<TimingPoint> timingPoints, List<BGAEvent> bgaEvents, double sliderMultiplier, int keys) {
+    private void convert(BMSModel model, List<HitObject> hitObjects, List<TimingPoint> timingPoints, List<BGAEvent> bgaEvents, List<SampleEvent> sampleEvents, double sliderMultiplier, int keys) {
         Collections.sort(hitObjects);
         Collections.sort(timingPoints);
         Collections.sort(bgaEvents);
@@ -302,8 +392,30 @@ public class OsuDecoder {
             if (tl == null) {
                 tl = new TimeLine(be.time, be.time * 1000, 7296);
                 timelineMap.put(be.time, tl);
+                // Orphan times (no hit notes) must still carry BPM/scroll — TimeLine defaults
+                // to BPM 0. Reference OSUDecoder parity: it sets BPM+scroll on every timeline.
+                double[] bs = bpmScrollAt(timingPoints, be.time, initialBpm);
+                tl.setBPM(bs[0]);
+                tl.setScroll(bs[1]);
             }
             tl.setBGA(be.index);
+        }
+
+        // Sample hitsounds: timed background notes (reference OSUDecoder parity — its bgSounds
+        // become NormalNote background notes the same way).
+        for (SampleEvent se : sampleEvents) {
+            TimeLine tl = timelineMap.get(se.time);
+            if (tl == null) {
+                tl = new TimeLine(se.time, se.time * 1000, 7296);
+                timelineMap.put(se.time, tl);
+                // Same orphan-timeline rule as BGA events above: no 0-BPM timelines.
+                double[] bs = bpmScrollAt(timingPoints, se.time, initialBpm);
+                tl.setBPM(bs[0]);
+                tl.setScroll(bs[1]);
+            }
+            Note sampleNote = new NormalNote(se.wavIndex);
+            sampleNote.setMicroTime(se.time * 1000);
+            tl.addBackGroundNote(sampleNote);
         }
 
         int timingIndex = 0;
@@ -544,6 +656,27 @@ public class OsuDecoder {
     public static final int WAV_FINISH = 4;
     public static final int WAV_CLAP = 5;
 
+    // BPM + scroll active at a given time (ms), mirroring the hit-note loop semantics:
+    // the last uninherited timing point sets BPM (SV reset to 1.0), inherited green lines
+    // set SV (100/-beatLength, else 1.0). Reference OSUDecoder parity: its GetBpm/GetSv do
+    // the same per-timeline lookup. Requires timingPoints sorted (convert sorts them first).
+    private static double[] bpmScrollAt(List<TimingPoint> timingPoints, long timeMs, double initialBpm) {
+        double bpm = initialBpm;
+        double sv = 1.0;
+        for (TimingPoint tp : timingPoints) {
+            if (tp.time > timeMs) break;
+            if (tp.uninherited) {
+                bpm = 60000.0 / tp.beatLength;
+                sv = 1.0;
+            } else if (tp.beatLength < 0) {
+                sv = 100.0 / -tp.beatLength;
+            } else {
+                sv = 1.0;
+            }
+        }
+        return new double[]{bpm, sv};
+    }
+
     public static int hitSoundToWav(int hitSound) {
         if ((hitSound & 8) != 0) return WAV_CLAP;
         if ((hitSound & 4) != 0) return WAV_FINISH;
@@ -608,6 +741,95 @@ public class OsuDecoder {
             // If times are equal, uninherited (Red) comes first to reset SV?
             // Actually in Osu, if they are same time, usually Red comes first.
             return Boolean.compare(o.uninherited, this.uninherited);
+        }
+    }
+
+    // Osu! storyboard sub-command types. These lines always belong to the preceding
+    // Sprite/Animation object and carry timings, never file references — so the Events
+    // parser skips them instead of treating params as background filenames.
+    // Commands: Fade/Move/MoveX/MoveY/Scale/VectorScale/Rotate/Colour/Parameter/Loop/Trigger
+    // (plus _-prefixed nesting inside Loop/Trigger blocks).
+    private static boolean isStoryboardSubCommand(String type) {
+        if (type.startsWith("_")) return true;
+        return type.equals("F") || type.equals("M") || type.equals("MX") || type.equals("MY")
+            || type.equals("S") || type.equals("V") || type.equals("R") || type.equals("C")
+            || type.equals("P") || type.equals("L") || type.equals("T") || type.equals("A");
+    }
+
+    // Parses one storyboard sub-command line into a timed event. Layouts:
+    // F/M/MX/MY/S/V/R/C/P/A: CMD,easing,start,end,... | L: L,start,count (block start;
+    // children carry the real timings) | T: T,trigger,start,end,... Returns null when unparseable.
+    private static StoryboardEvent parseStoryboardEvent(String cmd, String[] parts) {
+        try {
+            if (cmd.equals("L")) {
+                if (parts.length >= 3) {
+                    long start = (long) Double.parseDouble(parts[1]);
+                    return new StoryboardEvent(cmd, start, start,
+                        Arrays.copyOfRange(parts, 3, parts.length));
+                }
+                return null;
+            }
+            if (cmd.equals("T")) {
+                if (parts.length >= 4) {
+                    return new StoryboardEvent(cmd,
+                        (long) Double.parseDouble(parts[2]), (long) Double.parseDouble(parts[3]),
+                        Arrays.copyOfRange(parts, 4, parts.length));
+                }
+                return null;
+            }
+            if (parts.length >= 4) {
+                return new StoryboardEvent(cmd,
+                    (long) Double.parseDouble(parts[2]), (long) Double.parseDouble(parts[3]),
+                    Arrays.copyOfRange(parts, 4, parts.length));
+            }
+            return null;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    // Emits a pending sprite's BGA event at its earliest sub-command start (or 0 when bare).
+    // Always returns null so callers can close the pending slot inline.
+    private static StoryboardSprite flushPendingSprite(StoryboardSprite pending, List<BGAEvent> bgaEvents) {
+        if (pending != null) {
+            long t = pending.events.isEmpty() ? 0 : pending.minStart;
+            bgaEvents.add(new BGAEvent(t, pending.bgaIndex));
+        }
+        return null;
+    }
+
+    // One storyboard sub-command timing: command + start/end (ms) + raw trailing fields
+    // (positions, colours, counts, ...) kept for a future storyboard renderer.
+    private static class StoryboardEvent {
+        String command;
+        long startTime;
+        long endTime;
+        String[] params;
+
+        public StoryboardEvent(String command, long startTime, long endTime, String[] params) {
+            this.command = command;
+            this.startTime = startTime;
+            this.endTime = endTime;
+            this.params = params;
+        }
+    }
+
+    // A sprite/animation object under construction: its BGA table slot plus the sub-command
+    // timings seen so far. Flushed to a single BGAEvent by flushPendingSprite.
+    private static class StoryboardSprite {
+        int bgaIndex;
+        List<StoryboardEvent> events = new ArrayList<>();
+        long minStart = Long.MAX_VALUE;
+    }
+
+    // Timed hitsound sample from the [Events] section: WAV table slot + play time (ms).
+    private static class SampleEvent {
+        long time;
+        int wavIndex;
+
+        public SampleEvent(long time, int wavIndex) {
+            this.time = time;
+            this.wavIndex = wavIndex;
         }
     }
 

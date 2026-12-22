@@ -1,5 +1,9 @@
 # Changelog
 
+## [5.238.6] - 2026-12-22
+- P0 osu-audio silence guard (verified live): `OsuDecoder:319-322` fills null hitsound slots 2-5 with conventional `normal-hit*.wav` names; `AbstractAudioDriver:312-314,374-381` skips unresolved entries preserving the `wavcount` landmine slot. New `AudioNullWavGuardTest` 3/3 green. `./gradlew test` `BUILD SUCCESSFUL` in 6m42s, 18/18 passing (AudioPCMTest 11/11, AudioNullWavGuardTest 3/3, SkinOffsetTest 4/4), 0 failures.
+- P1 IR null-guard + caller fix (verified live): `RankingData.load:74-77` FAIL-guards null IR; `InternetRankingTargetProperty.getTarget:378` passes `main.getCurrentState()` instead of null so the guard only trips on genuine absence.
+
 ## [5.238.5] - 2026-12-21
 - PCM.load file-decoding restoration (verified live): `PCM.load()` no longer returns null — it decodes mp3/ogg/wav via the `PCM(Path)` constructor into short[] samples, re-enabling sliced key sounds (`loadSlice`) and PortAudio file loads; failures keep the null contract callers handle. Removed the dead duplicate `load` stub in `WavFileInputStream`. `./gradlew test` `BUILD SUCCESSFUL` in 14m28s, 15/15 passing (3 new: real-WAV decode via `defaultsound/guide-gd.wav`, missing-file null, slice support). The run exceeded the exec wait window but completed and reported green; XML read-back confirms.
 

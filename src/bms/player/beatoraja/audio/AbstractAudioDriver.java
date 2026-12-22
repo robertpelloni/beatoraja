@@ -309,6 +309,9 @@ public abstract class AbstractAudioDriver<T> implements AudioDriver {
 			if (wavid < 0) {
 				return;
 			}
+			if (isUnresolvedWavEntry(wavlist, wavcount, wavid)) {
+				return;
+			}
 			try {
 				Path p = wavid < wavcount ? dpath.resolve(wavlist[wavid]).toAbsolutePath(): Paths.get("defaultsound/landmine.wav").toAbsolutePath();
 				for (Note note : waventry.getValue()) {
@@ -366,6 +369,15 @@ public abstract class AbstractAudioDriver<T> implements AudioDriver {
 		
 		final AudioElement<T> sound = getSound(p);
 		additionalKeySounds[judge][fast ? 0 : 1] = sound != null ? sound.audio : null;		
+	}
+
+	static boolean isUnresolvedWavEntry(String[] wavlist, int wavcount, int wavid) {
+		// Sloppy charts (including osu! imports) reference WAV slots with no file.
+		// Skipping here keeps one null slot from aborting the whole load;
+		// callers treat a missing wavmap entry as per-note silence.
+		// wavcount (not wavmap.length) preserves the MineNote landmine slot.
+		return wavid >= 0 && wavid < wavcount
+				&& (wavlist == null || wavlist[wavid] == null || wavlist[wavid].isEmpty());
 	}
 
 	private void addNoteList(IntMap<List<Note>> notemap, Note n) {
