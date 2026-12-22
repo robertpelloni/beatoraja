@@ -235,8 +235,22 @@ public class MainController extends ApplicationAdapter {
 			}
 		}
 		if(ir != null) {
-			var loginCfg = connectedIrSlot >= 0 ? player.getIrconfig()[connectedIrSlot] : player.getIrconfig()[0];
-			if(config.getUserid().length() == 0 || config.getPassword().length() == 0) {
+			var irconfigsForLogin = (player != null) ? player.getIrconfig() : null;
+			IRConfig loginCfg = null;
+			if (connectedIrSlot >= 0 && irconfigsForLogin != null && connectedIrSlot < irconfigsForLogin.length) {
+				loginCfg = irconfigsForLogin[connectedIrSlot];
+			}
+			if ((loginCfg == null || loginCfg.getIrname() == null || loginCfg.getIrname().isEmpty()) && irconfigsForLogin != null) {
+				for (var candidate : irconfigsForLogin) {
+					if (candidate != null && candidate.getIrname() != null && !candidate.getIrname().isEmpty()) {
+						loginCfg = candidate;
+						break;
+					}
+				}
+			}
+			if(loginCfg == null) {
+				Logger.getGlobal().warning("IRログインをスキップ: 有効なIR設定スロットがありません");
+			} else if(loginCfg.getUserid() == null || loginCfg.getUserid().length() == 0 || loginCfg.getPassword() == null || loginCfg.getPassword().length() == 0) {
 				Logger.getGlobal().warning("IRログインをスキップ: userid/password が空です");
 			} else {
 				bms.player.beatoraja.ir.IRAccount account = new bms.player.beatoraja.ir.IRAccount("", loginCfg.getUserid(), loginCfg.getPassword());
@@ -374,7 +388,23 @@ public class MainController extends ApplicationAdapter {
 		messageRenderer = new MessageRenderer();
 		
 		if(ir != null) {
-			messageRenderer.addMessage(player.getIrconfig()[0].getIrname() + " Connection Succeed : " + player.getIrconfig()[0].getUserid() ,3000, com.badlogic.gdx.graphics.Color.GREEN, 1);
+			var irconfigsForMessage = (player != null) ? player.getIrconfig() : null;
+			String messageIrName = null;
+			String messageUser = null;
+			if (irconfigsForMessage != null) {
+				for (var candidate : irconfigsForMessage) {
+					if (candidate != null && candidate.getIrname() != null && !candidate.getIrname().isEmpty()) {
+						messageIrName = candidate.getIrname();
+						messageUser = candidate.getUserid();
+						break;
+					}
+				}
+			}
+			if (messageIrName != null) {
+				messageRenderer.addMessage(messageIrName + " Connection Succeed : " + (messageUser != null ? messageUser : "") ,3000, com.badlogic.gdx.graphics.Color.GREEN, 1);
+			} else {
+				Logger.getGlobal().warning("IR接続表示をスキップ: 有効なIR設定スロットがありません");
+			}
 		}
 
 		input = new BMSPlayerInputProcessor(config);

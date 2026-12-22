@@ -227,6 +227,9 @@ public class FFmpegProcessor implements MovieProcessor {
 					+ "    vec4 c4 = texture2D(u_texture, v_texCoords);\n"
 					+ "gl_FragColor = v_color * vec4(c4.b, c4.g, c4.r, c4.a);\n" + "}";
 			shader = new ShaderProgram(vertex, fragment);
+			if (!shader.isCompiled()) {
+				Logger.getGlobal().warning("BGAシェーダーのコンパイルに失敗しました : " + shader.getLog());
+			}
 		}
 		return shader;
 	}

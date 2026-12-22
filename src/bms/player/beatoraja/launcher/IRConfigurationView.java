@@ -61,11 +61,20 @@ public class IRConfigurationView implements Initializable {
     public void update(PlayerConfig player) {
     	this.player = player;
     	
-    	for(IRConfig ir : player.getIrconfig()) {
-    		irmap.put(ir.getIrname(), ir);
+    	for(IRConfig ir : (player != null && player.getIrconfig() != null ? player.getIrconfig() : new IRConfig[0])) {
+    		if (ir != null && ir.getIrname() != null) { irmap.put(ir.getIrname(), ir); }
     	}
     	    	
-		primary = player.getIrconfig().length > 0 ? player.getIrconfig()[0].getIrname() : null;
+		String resolvedPrimary = null;
+		if (player != null && player.getIrconfig() != null) {
+			for (IRConfig candidate : player.getIrconfig()) {
+				if (candidate != null && candidate.getIrname() != null && !candidate.getIrname().isEmpty()) {
+					resolvedPrimary = candidate.getIrname();
+					break;
+				}
+			}
+		}
+		primary = resolvedPrimary;
 		if(!irname.getItems().contains(primary)) {
 			if (irname.getItems().size() == 0) {
 				primary = null;

@@ -1,5 +1,8 @@
 # Changelog
 
+## [5.238.10] - 2026-12-22
+- IR slot hardening + BGA shader surfacing (verified live): zero `getIrconfig()[0]` uses remain in `src/` — `MainController` login resolves the connected slot with bounds checks and falls back to the first non-empty-name slot (credentials now checked on the chosen slot, not `config`), `create()` status message scans for the first valid slot with null/empty guards, `IRConfigurationView.update` resolves primary to the first non-empty name with a null-safe map fill; `FFmpegProcessor.getShader` now `Logger.warning`s with `shader.getLog()` when `!isCompiled()` so GPU-specific BGA compile failures are loud instead of silent (behavior on success identical). `./gradlew test` `BUILD SUCCESSFUL`, exit 0, 18/18 passing, 0 failures (XML read-back 06:07:00Z).
+
 ## [5.238.9] - 2026-12-22
 - Controller key-assign bounds guard (verified live): `BMControllerInputProcessor.poll` skips out-of-range `buttons`/`start`/`select` indices instead of throwing AIOOBE on the fixed 20-slot tables, and `setConfig` warns once per offending value so a bad config is visible instead of crashing the input thread. Valid configs (0-19) behave exactly as before. `./gradlew test` `BUILD SUCCESSFUL` in 1m36s, 18/18 passing, 0 failures.
 
