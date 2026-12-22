@@ -253,16 +253,13 @@ public class StringPropertyFactory {
 		version(1010, (state) -> (state.main.getVersion())),
 		irname(1020, (state) -> {
 			final IRConfig[] irconfig = state.resource.getPlayerConfig().getIrconfig();
-			if (irconfig.length > 0) {
+			if (irconfig != null && irconfig.length > 0 && irconfig[0] != null
+					&& irconfig[0].getIrname() != null) {
 				return irconfig[0].getIrname();
 			}
 			return "";
 		}),
 		irUserName(1021, (state) -> {
-			final Object[] ir = null;
-			if (ir.length > 0) {
-				return "";
-			}
 			return "";
 		}),
 		songhashmd5(1030, (state) -> {

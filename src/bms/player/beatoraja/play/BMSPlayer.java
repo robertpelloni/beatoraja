@@ -557,8 +557,10 @@ public class BMSPlayer extends MainState {
 
 			if (pacemakerType == bms.player.beatoraja.Config.PACEMAKER_RIVAL) {
 				if(resource.getRivalScoreData() == null || resource.getCourseBMSModels() != null) {
-					ScoreData targetScore = TargetProperty.getTargetProperty(config.getTargetid()).getTarget(main);
+					TargetProperty createProp = TargetProperty.getTargetProperty(config.getTargetid());
+					ScoreData targetScore = createProp.getTarget(main);
 					resource.setTargetScoreData(targetScore);
+					lastTargetScoreVersion = createProp.getTargetScoreVersion();
 				} else {
 					resource.setTargetScoreData(resource.getRivalScoreData());
 				}
@@ -599,6 +601,11 @@ public class BMSPlayer extends MainState {
 		final PlayerConfig config = resource.getPlayerConfig();
 
 		final long micronow = timer.getNowMicroTime();
+
+		// Ghost/rival target refresh: applies the async IR result once it lands.
+		if (model != null) {
+			refreshTargetScoreIfStale();
+		}
 
 		if(micronow > skin.getInput() * 1000){
 			timer.switchTimer(TIMER_STARTINPUT, true);
@@ -1194,16 +1201,61 @@ public class BMSPlayer extends MainState {
 		main.changeState(bms.player.beatoraja.MainController.STATE_PLAYBMS);
 	}
 
+	/**
+	 * Last consumed ghost/target version from the rival {@link TargetProperty}.
+	 * File-only while shell/build is down; needs ./gradlew test before commit.
+	 */
+	private int lastTargetScoreVersion = 0;
+
+	/**
+	 * Re-applies the rival target score/ghost when the backing
+	 * {@link TargetProperty} published a newer version than the last
+	 * {@link #updateTargetScore()} (e.g. the async IR loader finished after the
+	 * initial fetch). Polled once per frame from {@link #render()}; returns true
+	 * when a refresh ran. Unverified file-only; needs ./gradlew test.
+	 *
+	 * @return true when a refresh ran
+	 */
+	public boolean refreshTargetScoreIfStale() {
+		if (model == null || resource == null) {
+			return false;
+		}
+		PlayerConfig cfg = resource.getPlayerConfig();
+		if (cfg == null) {
+			return false;
+		}
+		if (cfg.getPlayConfig(model.getMode()).getPlayconfig().getPacemakerType() != bms.player.beatoraja.Config.PACEMAKER_RIVAL) {
+			return false;
+		}
+		if (resource.getRivalScoreData() != null && resource.getCourseBMSModels() == null) {
+			return false;
+		}
+		TargetProperty prop = TargetProperty.getTargetProperty(cfg.getTargetid());
+		if (prop == null || prop.getTargetScoreVersion() == lastTargetScoreVersion) {
+			return false;
+		}
+		updateTargetScore();
+		return true;
+	}
+
 	public void updateTargetScore() {
+		if (model == null || resource == null) {
+			return;
+		}
 		PlayerConfig config = resource.getPlayerConfig();
+		if (config == null) {
+			return;
+		}
 		int pacemakerType = config.getPlayConfig(model.getMode()).getPlayconfig().getPacemakerType();
 		int targetExScore = 0;
 		int[] targetGhost = null;
 
 		if (pacemakerType == bms.player.beatoraja.Config.PACEMAKER_RIVAL) {
 			if(resource.getRivalScoreData() == null || resource.getCourseBMSModels() != null) {
-				ScoreData targetScore = TargetProperty.getTargetProperty(config.getTargetid()).getTarget(main);
+				TargetProperty rivalProp = TargetProperty.getTargetProperty(config.getTargetid());
+				ScoreData targetScore = rivalProp.getTarget(main);
 				resource.setTargetScoreData(targetScore);
+				lastTargetScoreVersion = rivalProp.getTargetScoreVersion();
 			} else {
 				resource.setTargetScoreData(resource.getRivalScoreData());
 			}

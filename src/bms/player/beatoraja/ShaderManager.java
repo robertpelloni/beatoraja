@@ -2,6 +2,7 @@ package bms.player.beatoraja;
 
 import java.util.HashMap;
 import java.util.Map.Entry;
+import java.util.logging.Logger;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
@@ -16,7 +17,9 @@ public class ShaderManager {
 					Gdx.files.classpath("glsl/" + name + ".frag"));
 			if(shader.isCompiled()) {
 				shaders.put(name, shader);
-				return shader;				
+				return shader;
+			} else {
+				Logger.getGlobal().warning("シェーダーのコンパイルに失敗しました : " + name + " : " + shader.getLog());
 			}
 		}
 		return shaders.get(name);

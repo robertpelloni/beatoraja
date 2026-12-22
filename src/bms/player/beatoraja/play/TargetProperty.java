@@ -29,6 +29,17 @@ public abstract class TargetProperty {
      * ターゲットスコア
      */
     protected final ScoreData targetScore = new ScoreData();
+
+    /**
+     * Bumps once per finished ranking apply so skin/UI can poll for fresh
+     * ghost/target data instead of re-reading blindly. Unverified: added
+     * file-only while shell/build is down; needs ./gradlew test before commit.
+     */
+    protected volatile int targetScoreVersion = 0;
+
+    public int getTargetScoreVersion() {
+    	return targetScoreVersion;
+    }
     
     private static String[] targets = new String[0];
     private static String[] targetNames =  new String[0];
@@ -59,6 +70,9 @@ public abstract class TargetProperty {
     }
     
     public static TargetProperty getTargetProperty(String id) {
+    	if(id == null) {
+    		id = "MAX";
+    	}
     	TargetProperty target = StaticTargetProperty.getTargetProperty(id);
     	if(target == null) {
     		target = RivalTargetProperty.getTargetProperty(id);
@@ -399,6 +413,7 @@ class InternetRankingTargetProperty extends TargetProperty {
      */
     private void applyFinishedRanking(MainController main, RankingData ranking) {
     	synchronized (targetScore) {
+    		targetScoreVersion++;
     		if(ranking.getTotalPlayer() > 0) {
     			final int index = getTargetRank(main, ranking);
     			final IRScoreData irScore = ranking.getScore(index);

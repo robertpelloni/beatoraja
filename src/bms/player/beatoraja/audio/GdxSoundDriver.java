@@ -170,13 +170,16 @@ public class GdxSoundDriver extends AbstractAudioDriver<Sound> {
 
 	@Override
 	protected void stop(Sound id, int channel) {
+		if (id == null) {
+			return;
+		}
 		if (soundthread) {
 			mixer.stop(id, channel);
 		} else {
-			for (int i = 0; i < sounds.length; i++) {
-				if (sounds[i].sound == id && sounds[i].channel == channel) {
-					synchronized (lock) {
-						sounds[i].sound.stop(sounds[i].id);						
+			synchronized (lock) {
+				for (int i = 0; i < sounds.length; i++) {
+					if (sounds[i].sound == id && sounds[i].channel == channel) {
+						sounds[i].sound.stop(sounds[i].id);
 						sounds[i].sound = null;
 					}
 				}

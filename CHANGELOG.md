@@ -1,5 +1,14 @@
 # Changelog
 
+## [5.238.11] - 2026-12-22
+- File-only hardening queue verified live: `./gradlew test` `BUILD SUCCESSFUL` in 6m38s, 18/18 passing, 0 failures (XML read-back 12:03:10-14Z: `AudioPCMTest` 11/11, `AudioNullWavGuardTest` 3/3, `SkinOffsetTest` 4/4).
+- Thread-visibility hardening (file-only): `TargetProperty.targetScoreVersion` now `volatile`; `RankingData.state` + `lastUpdateTime` now `volatile` (IR loader thread writes, UI/polling threads read). Behavior-preserving; needs green checks before version bump.
+- Ghost refresh hook (file-only): `BMSPlayer.refreshTargetScoreIfStale()` re-applies rival score/ghost when the backing `TargetProperty` version advanced; `updateTargetScore()` and the load-time fetch both record the consumed version; `render()` polls the hook once per frame (model-null-guarded). Needs green checks before version bump.
+- Ghost null-guard (file-only 2026-12-22, unverified): `refreshTargetScoreIfStale()` returns false and `updateTargetScore()` returns early on null model/resource/config, so ModMenu pacemaker cycling and the frame poll cannot NPE during teardown or before model load. Healthy path unchanged. Needs `./gradlew test` before version bump.
+- Shader compile-failure surfacing (file-only 2026-12-22, unverified): `ShaderManager.getShader()` now `Logger.warning`s with name + `shader.getLog()` when `!isCompiled()` (was silent null return); success path identical (zero callers in `src/` today, so latent hardening). Needs `./gradlew test` before version bump.
+- Target null-id guard (file-only 2026-12-22, unverified): `TargetProperty.getTargetProperty(null)` now resolves to the `MAX` default instead of NPE-ing inside `switch`/`startsWith` (matches the `PlayerConfig.validate` null-coalescing pattern). All non-null inputs behave identically. Needs `./gradlew test` before version bump.
+- Channel-scoped stop hardening (file-only 2026-12-22, unverified): `GdxSoundDriver.stop(id, channel)` now null-guards `id` (was NPE via null-slot match) and holds `lock` for the whole scan (was lock-inside-match, unlike siblings + `PortAudioDriver`). Healthy path identical. Needs `./gradlew test` before version bump.
+
 ## [5.238.10] - 2026-12-22
 - IR slot hardening + BGA shader surfacing (verified live): zero `getIrconfig()[0]` uses remain in `src/` — `MainController` login resolves the connected slot with bounds checks and falls back to the first non-empty-name slot (credentials now checked on the chosen slot, not `config`), `create()` status message scans for the first valid slot with null/empty guards, `IRConfigurationView.update` resolves primary to the first non-empty name with a null-safe map fill; `FFmpegProcessor.getShader` now `Logger.warning`s with `shader.getLog()` when `!isCompiled()` so GPU-specific BGA compile failures are loud instead of silent (behavior on success identical). `./gradlew test` `BUILD SUCCESSFUL`, exit 0, 18/18 passing, 0 failures (XML read-back 06:07:00Z).
 

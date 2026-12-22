@@ -13,8 +13,12 @@
 - Zero tolerance for `bobcoin`.
 - Prefer keeping versions in `VERSION.md` and reading them dynamically at runtime rather than relying on Java constants.
 
-## Verified State (5.238.10, live 2026-12-22)
+## Verified State (5.238.11, live 2026-12-22)
 - IR keeps the single-`IRConnection` shape: first non-empty `irconfig` slot connects (`MainController:215-263`), login resolves the connected slot with bounds checks + fallback scan (credentials checked on the chosen slot) + status message + rival import + launcher primary all resolve the first valid slot with null/empty guards; zero `getIrconfig()[0]` in `src/` (verified by search); `RankingData.load` FAIL-guards null IR.
 - BGA shader failures are loud: `FFmpegProcessor.getShader:230-232` warns with `shader.getLog()` when `!isCompiled()`; success path identical.
 - Controller key-assign/start/select values outside the fixed 20-slot tables warn once in `setConfig` and are skipped in `poll()`; valid configs behave identically.
-- `./gradlew test` green live this pass (exit 0, 18/18, XML 06:07:00Z).
+- `./gradlew test` green live this pass (`BUILD SUCCESSFUL` in 6m38s, 18/18, XML 12:03:10-14Z).
+- Ghost refresh null-guard verified live 5.238.11: `BMSPlayer.refreshTargetScoreIfStale` + `updateTargetScore` return early on null model/resource/config; no caller changes, healthy path unchanged.
+- Shader compile-failure surfacing verified live 5.238.11: `ShaderManager.getShader` warns with name + `shader.getLog()` on `!isCompiled()`; zero callers in `src/` (latent hardening). `GdxVideoProcessor` is an all-stub class with zero references in `src/` — implement-vs-delete needs Robert.
+- Target null-id guard verified live 5.238.11: `TargetProperty.getTargetProperty(null)` → `MAX` default (was NPE via `switch`/`startsWith`); non-null inputs unchanged.
+- Channel-scoped stop verified live 5.238.11: `GdxSoundDriver.stop(id, channel)` null-guards `id` + locks whole scan (was lock-inside-match); matches sibling `stop(id)` + `PortAudioDriver` shape; healthy path unchanged.

@@ -56,7 +56,7 @@ public class RankingData {
 	/**
 	 * IRアクセス状態
 	 */
-	private int state = NONE;
+	private volatile int state = NONE;
 	public static final int NONE = 0;
 	public static final int ACCESS = 1;
 	public static final int FINISH = 2;
@@ -65,7 +65,7 @@ public class RankingData {
 	/**
 	 * 最終更新時間
 	 */
-	private long lastUpdateTime;
+	private volatile long lastUpdateTime;
 	
 	public void load(final MainState mainstate, Object song) {
 		if(!(song instanceof SongData || song instanceof CourseData)) {
