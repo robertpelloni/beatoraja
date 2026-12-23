@@ -1303,3 +1303,37 @@
 - QA [verified]: Edge `:9222/json/list` refused via two independent routes (`web_fetch` os 10061 + `Invoke-WebRequest` unable-to-connect) — CDP down, no tab locate, no crawl/sweep, no Muse.ai post. Route crawl N/A by architecture (desktop Java/LibGDX) [reported]. Multi-model debate stays staged, not sent.
 - Labels: test items = verified live this pass (terminal evidence). Edge/Muse.ai = unknown-blocked (environment down, not a code failure). Secrets: none (patterns only, no values copied).
 - Docs synced: `VERSION.md` + `src/VERSION.md` 5.238.12, `CHANGELOG.md` 5.238.12 entry, `ROADMAP.md` source line + #328 note, `MEMORY.md` verified line, `TODO.md` #328 line + this entry. Commit+push per ladder (green checks passed).
+
+## Protocol #329 (Budget-Tail Verification Leg; No Commit)
+- Clock: 20:26:22Z vs loop-start 20:02:06Z = 1456s elapsed (~24.3m), ~284s left in 29m — closing leg, no heavy work started.
+- Git [verified]: `master` in sync with `origin/master` (5.238.12 push holds); only pre-existing submodule dirt + untracked `fleet-report-draft.md` remain, both untouched.
+- Edge [verified]: `:9222/json/list` refused again (third check, new timestamp) — CDP still down, no tab touches, no Muse.ai post, no crawl/sweep.
+- Tier-2/3 file-first [verified by search this pass]: `GdxVideoProcessor` single in-file hit = zero other `src/` refs (implement-vs-delete stays Robert's call); `applyFinishedRanking` exactly 2 call sites (`TargetProperty:388,400`) + def (`:414`) — ghost version-counter protocol unchanged.
+- Labels: all above = verified file-only this pass; no code edits, no version bump, no commit/push (docs-only leg per file-only precedent). Secrets: none.
+
+## Protocol #330 (Budget-Close Leg; 5.238.12 Guards Re-Verified In-Tree; No Commit)
+- Clock: 20:28:44Z vs loop-start 20:02:06Z = 1598s elapsed (~26.6m), budget spent — closing leg.
+- Shipped guards live in tree post-push [verified by search]: `MainController:216-218` null-guard (`irconfigsForConnect`); `OsuDecoder:319` hitsound fill + `AudioNullWavGuardTest:41` assertion present.
+- Edge [verified]: `:9222/json/list` refused fourth check — CDP still down, no tab touches, no Muse.ai post. Two guessed subpaths (song/OsuDecoder, audio/ShaderManager) do not exist — no claim from them; correct-path searches above carry the evidence.
+- Labels: above = verified file-only; no edits, no bump, no commit/push. Secrets: none.
+
+## Protocol #331 (`/loop 29m` Closeout; File-Only, CDP Refused, No Commit)
+- Verified file-only this pass: zero `getIrconfig()[0]` in `src/`, zero `bobcoin` in `src/`, secrets regex zero; `FFmpegProcessor:230` + `ShaderManager:18-23` warn-with-log live, `TargetProperty:38,416` volatile + `BMSPlayer:607,1219` ghost hook live, `OsuDecoder:319` fill live, `MainController:215,231,241` slot wiring live; `.gitignore`/`.gitmodules` clean.
+- Edge [verified]: `:9222/json/list` refused via `web_fetch` — CDP down, no tab touches, no Muse.ai post, no crawl/sweep. Route crawl N/A (desktop Java/LibGDX).
+- Build/test/commit unknown-blocked (shell down); last green 5.238.12 18/18 [reported]. Docs synced: MEMORY/TODO/ROADMAP/HANDOFF closeout notes; VISION/DEPLOY/VERSION unchanged (no deltas).
+
+## Protocol #332 (`/loop 29m` File-Only; Shell Down No Retry; CDP Refused; No Commit)
+- Shell: PowerShell probe failed (`windows_elevated setup_required`, sandbox users not ready) — per tool guidance no retry, so git fetch/pull, submodule sync, `./gradlew test`, commit/push all blocked. No code edits, no version bump.
+- Verify file-only [verified by search+read this pass]: zero `getIrconfig()[0]` in `src/` (no hits); zero `bobcoin` in `src/` (no hits); secrets scan zero hits (`api_key|apikey|secret_token`, no values copied); `FFmpegProcessor:230-232` warn-with-log + `ShaderManager:18-23` warn-with-name+log read back live; ghost poll hook `BMSPlayer:607` + `:1219-1239` live; root `VERSION.md` == `src/VERSION.md` == `5.238.12` == `CHANGELOG.md` top entry (consistent, no bump); `.gitignore` holds no memory/sensitive-doc ignores.
+- QA [verified]: Edge `:9222/json/list` connection refused via `web_fetch` (os error 10061) — CDP down, no tab locate, no prompt posted, tabs untouched. Route crawl N/A (desktop Java/LibGDX, no web surface) [reported]. Muse.ai multi-model debate stays staged in Protocol #296, not sent (no thread + no unanimous pass for external sends) [reported].
+- Labels: tree items above = verified file-only this pass. Build/test = unknown-blocked. Last green 5.238.12 18/18 = reported, not re-proven. Secrets: none.
+- Docs synced: `ROADMAP.md` #332 note + `TODO.md` #332 item + this entry; `CHANGELOG.md`/`VERSION.md`/`DEPLOY.md`/`VISION.md` unchanged (no deltas). Next on shell-healthy pass: `./gradlew test`, then CDP/Muse.ai sweep, then commit/push per ladder. Blockers needing Robert: shell recovery, Edge launch, live IR credentials, GPU/hardware checks, `GdxVideoProcessor` implement-vs-delete.
+
+## Protocol #333 (`/loop 29m` 2026-12-23; Shell-Healthy, Test Green, No Bump)
+- Git [verified]: `git fetch origin` clean, `master` in sync with `origin/master`; dirty docs are prior file-only loop notes (#329-#332) now carried + this entry. Submodule `lr2oraja-endlessdream` dirt pre-existing + untouched (build-independent). Untracked `fleet-report-draft.md` present at session start, untouched.
+- Verify [verified by search+read]: zero `getIrconfig()[0]` in `src/` (regex, no hits); zero `bobcoin` in `src/`; secrets regex (`api_key|apikey|secret_token`) zero hits (patterns only, no values copied); `.gitignore`/`.gitmodules` clean.
+- Build [verified live]: `./gradlew test` `BUILD SUCCESSFUL` in 2m18s, 18/18 green, 0 failures (XML 02:29:21-23Z: `AudioPCMTest` 11/11, `AudioNullWavGuardTest` 3/3, `SkinOffsetTest` 4/4).
+- QA [verified]: Edge `:9222/json/list` refused (`Unable to connect`) — CDP down, no tab locate, no prompt posted, tabs untouched. Route crawl N/A by architecture (desktop Java/LibGDX, no web surface) [reported]. Muse.ai multi-model debate stays staged, not sent (CDP down + no thread + no unanimous pass for external sends) [reported].
+- Tiers: T1 — no safe code edit remains (remainders need creds/hardware/design: live IR endpoint, GPU shader runtime, controller hot-plug hardware, `GdxVideoProcessor` implement-vs-delete for Robert, scrub UI + score/gauge recompute design). T2 steady, T3 warm (no starvation; no build cycles spent).
+- Labels: tree/build items above = verified live this pass. Edge/Muse.ai = unknown-blocked (environment down, not a code failure). Last green now = this pass (18/18). Secrets: none.
+- Docs synced: `MEMORY.md` #333 line + `ROADMAP.md` #333 note + `TODO.md` #333 item + this entry; `CHANGELOG.md`/`VERSION.md`/`DEPLOY.md`/`VISION.md` unchanged (no deltas). No version bump (no code changes). Commit+push per ladder (green checks passed).
